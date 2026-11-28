@@ -19,27 +19,38 @@ router.get(
 );
 
 router.get(
+  "/journal",
+  AuthMiddleware.authorize(ROLES.PERSONNEL, ROLES.ADMIN),
+  validate(MatchSchema.journalQuery, "query"),
+  matchController.journal,
+);
+
+router.get(
+  "/journal/post/:postId",
+  AuthMiddleware.authorize(ROLES.PERSONNEL, ROLES.ADMIN),
+  validate(MatchSchema.postId, "params"),
+  validate(MatchSchema.journalQuery, "query"),
+  matchController.journalForPost,
+);
+
+router.get(
+  "/journal/ticket/:ticketId",
+  AuthMiddleware.authorize(ROLES.PERSONNEL, ROLES.ADMIN),
+  validate(MatchSchema.ticketId, "params"),
+  validate(MatchSchema.journalQuery, "query"),
+  matchController.journalForTicket,
+);
+
+router.get(
   "/post/:postId",
-  validate(MatchSchema.postIdParam, "params"),
+  validate(MatchSchema.postId, "params"),
   matchController.forPost,
 );
 
 router.get(
   "/:ticketId",
-  validate(MatchSchema.ticketIdParam, "params"),
+  validate(MatchSchema.ticketId, "params"),
   matchController.getById,
-);
-
-router.post(
-  "/:ticketId/accept",
-  validate(MatchSchema.ticketIdParam, "params"),
-  matchController.accept,
-);
-
-router.post(
-  "/:ticketId/refuse",
-  validate(MatchSchema.ticketIdParam, "params"),
-  matchController.refuse,
 );
 
 export default router;

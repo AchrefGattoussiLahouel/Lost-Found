@@ -5,6 +5,7 @@ import Place from "../models/place.js";
 import Errors from "../errors/index.js";
 import {
   INTENTS,
+  POST_STATUS,
   CUSTODY_STATE,
   RETENTION_DAYS,
   DEPOSIT_WINDOW_MINUTES,
@@ -110,7 +111,13 @@ const findById = async (id) => {
 
 // Search for active posts with the opposite intent.
 const findByIntent = async (intent) =>
-  populate(Post.find({ intent, status: "active", isHidden: false }));
+  populate(
+    Post.find({
+      intent,
+      status: POST_STATUS.ACTIVE,
+      isHidden: false,
+    }),
+  );
 
 // List post created by or for the actor either the staff or the owner of the post
 const mine = async (actor, { page = 1, limit = 10, intent, status } = {}) => {

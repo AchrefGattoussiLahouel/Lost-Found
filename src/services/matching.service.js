@@ -65,11 +65,25 @@ export class MatchingService {
     const matches = [];
 
     for (const found of candidates) {
+      if (this.isSameOwner(lost, found)) continue;
+
       const match = await this.evaluate(lost, found);
       if (match) matches.push(match);
     }
 
     return matches;
+  }
+
+  isSameOwner(lost, found) {
+    const ownerId = (post) => {
+      const owner = post.user ?? post.createdBy;
+      return owner?._id?.toString() ?? owner?.toString() ?? null;
+    };
+
+    const lostOwnerId = ownerId(lost);
+    const foundOwnerId = ownerId(found);
+
+    return Boolean(lostOwnerId && foundOwnerId && lostOwnerId === foundOwnerId);
   }
 
   async evaluate(lost, found) {

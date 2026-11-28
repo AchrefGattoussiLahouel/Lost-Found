@@ -39,4 +39,34 @@ const refuse = async (req, res) => {
   return res.status(200).json({ message: "Match refused.", data });
 };
 
-export default { mine, history, forPost, getById, accept, refuse };
+const journal = async (req, res) => {
+  const data = await tickets.listHistory(req.validated.query);
+  return res.status(200).json({ data });
+};
+
+const journalForPost = async (req, res) => {
+  const { postId } = req.validated.params;
+  const data = await tickets.listHistoryForPost(postId, req.validated.query);
+  return res.status(200).json({ data });
+};
+
+const journalForTicket = async (req, res) => {
+  const { ticketId } = req.validated.params;
+  const data = await tickets.listHistoryForTicket(
+    ticketId,
+    req.validated.query,
+  );
+  return res.status(200).json({ data });
+};
+
+export default {
+  mine,
+  history,
+  forPost,
+  getById,
+  accept,
+  refuse,
+  journal,
+  journalForPost,
+  journalForTicket,
+};

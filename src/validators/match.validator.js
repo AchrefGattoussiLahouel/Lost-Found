@@ -18,8 +18,14 @@ const historyQuery = Joi.object({
   tier: Joi.string().valid(...Object.values(TICKET_TIER)),
 });
 
+const journalQuery = Joi.object({
+  page: Joi.number().integer().min(1),
+  limit: Joi.number().integer().min(1).max(100),
+});
+
 export default {
   ticketId,
   postId,
   historyQuery,
+  journalQuery,
 };

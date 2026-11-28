@@ -3,10 +3,28 @@ import Post from "../models/post.js";
 import { isStaff } from "../rules/post.rules.js";
 import { TICKET_STATUS, TICKET_TIER } from "../constants/tickets.js";
 import errors from "../errors/index.js";
+import { POST_STATUS } from "../constants/post.js";
+import { MatchHistoryService } from "./match-history.service.js";
+import { MATCH_HISTORY_EVENTS } from "../constants/match-history.js";
 
 const { NotFoundError, ConflictError, AuthorizationError } = errors;
 
 export class TicketService {
+  constructor() {
+    this.history = new MatchHistoryService();
+  }
+
+  recordHistory(ticket, lostPost, foundPost, eventType, actor, extra = {}) {
+    return this.history.record({
+      ticket,
+      lostPost,
+      foundPost,
+      actor,
+      eventType,
+      ...extra,
+    });
+  }
+
   async insert({ lost, found, scores, tier, reasons = [] }) {
     const key = { lostId: lost._id, foundId: found._id };
     let ticket = await Ticket.findOne(key);
@@ -19,6 +37,25 @@ export class TicketService {
         reasons,
         status: TICKET_STATUS.PROPOSED,
       });
+
+      await Promise.all([
+        this.recordHistory(
+          ticket,
+          lost,
+          found,
+          MATCH_HISTORY_EVENTS.MATCH_CREATED,
+          null,
+          { toStatus: ticket.status, details: { scores, tier, reasons } },
+        ),
+        this.recordHistory(
+          ticket,
+          lost,
+          found,
+          MATCH_HISTORY_EVENTS.PROPOSAL_SENT,
+          null,
+          { toStatus: ticket.status, details: { tier } },
+        ),
+      ]);
 
       return { ticket, notify: tier === TICKET_TIER.ALERT };
     }
@@ -99,11 +136,11 @@ export class TicketService {
     const ticket = await Ticket.findById(ticketId)
       .populate(
         "lostId",
-        "intent title description lat lng status user createdBy",
+        "intent title description lat lng status activeMatch user createdBy",
       )
       .populate(
         "foundId",
-        "intent title description lat lng status user createdBy",
+        "intent title description lat lng status activeMatch user createdBy",
       );
 
     if (!ticket) throw new NotFoundError("Ticket", ticketId);
@@ -119,6 +156,29 @@ export class TicketService {
 
     ticket.status = TICKET_STATUS.ACCEPTED;
     await ticket.save();
+
+    await this.recordHistory(
+      ticket,
+      ticket.lostId,
+      ticket.foundId,
+      MATCH_HISTORY_EVENTS.ACCEPTED,
+      actor,
+      {
+        fromStatus: TICKET_STATUS.PROPOSED,
+        toStatus: TICKET_STATUS.ACCEPTED,
+      },
+    );
+
+    await Post.updateMany(
+      { _id: { $in: [ticket.lostId._id, ticket.foundId._id] } },
+      {
+        $set: {
+          status: POST_STATUS.MATCHED,
+          activeMatch: ticket._id,
+        },
+      },
+    );
+
     return ticket;
   }
 
@@ -130,9 +190,53 @@ export class TicketService {
       TICKET_STATUS.ACCEPTED,
     ]);
 
+    const priorStatus = ticket.status; // Capture prior status
+
     ticket.status = TICKET_STATUS.REFUSED;
     await ticket.save();
+
+    await this.recordHistory(
+      ticket,
+      ticket.lostId,
+      ticket.foundId,
+      MATCH_HISTORY_EVENTS.REFUSED,
+      actor,
+      {
+        fromStatus: priorStatus, // Use captured prior status
+        toStatus: TICKET_STATUS.REFUSED,
+        details: {},
+      },
+    );
+
+    await this.releasePostsIfUnused(ticket);
+
     return ticket;
+  }
+
+  async releasePostsIfUnused(ticket) {
+    const postIds = [ticket.lostId._id, ticket.foundId._id];
+
+    for (const postId of postIds) {
+      const competingTicket = await Ticket.exists({
+        _id: { $ne: ticket._id },
+        status: {
+          $in: [TICKET_STATUS.PROPOSED, TICKET_STATUS.ACCEPTED],
+        },
+        $or: [{ lostId: postId }, { foundId: postId }],
+      });
+
+      if (!competingTicket) {
+        await Post.updateOne(
+          { _id: postId },
+          {
+            $set: {
+              status: POST_STATUS.ACTIVE,
+              activeMatch: null,
+            },
+          },
+        );
+      }
+    }
   }
 
   assertTransition(ticket, allowedStatuses) {
@@ -162,8 +266,8 @@ export class TicketService {
 
   async loadTicketForOwner(ticketId, actor) {
     const ticket = await Ticket.findById(ticketId)
-      .populate("lostId", "user createdBy")
-      .populate("foundId", "user createdBy");
+      .populate("lostId", "_id status activeMatch user createdBy")
+      .populate("foundId", "_id status activeMatch user createdBy");
 
     if (!ticket) throw new NotFoundError("Ticket", ticketId);
 
@@ -175,5 +279,17 @@ export class TicketService {
     }
 
     return ticket;
+  }
+
+  listHistoryForTicket(ticketId, filters) {
+    return this.history.listForTicket(ticketId, filters);
+  }
+
+  listHistoryForPost(postId, filters) {
+    return this.history.listForPost(postId, filters);
+  }
+
+  listHistory(filters) {
+    return this.history.listAll(filters);
   }
 }
