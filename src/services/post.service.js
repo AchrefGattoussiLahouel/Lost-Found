@@ -6,7 +6,6 @@ import Errors from "../errors/index.js";
 import events from "../utils/events.js";
 import {
   INTENTS,
-  POST_STATUS,
   CLOSE_REASONS,
   CUSTODY_STATE,
   RETENTION_DAYS,
@@ -274,6 +273,9 @@ const declareDeposit = async (id, actor) => {
   if (!post) throw new Errors.PostNotFoundError();
   if (!isOwner(actor, post)) throw new Errors.NotOwnerError();
   if (post.intent !== INTENTS.FOUND) throw new Errors.NotAFoundObjectError();
+  if (post.activeMatch) {
+    throw new Errors.InvalidCustodyStateError("managed_by_ticket");
+  }
   if (post.status === POST_STATUS.CLOSED || post.isHidden) {
     throw new Errors.PostNotEditableError(
       post.isHidden ? "hidden" : "closed",
@@ -309,6 +311,9 @@ const receiveAtOffice = async (id, { storageSpot }, staff) => {
   if (!isStaff(staff)) throw new Errors.AuthorizationError();
   if (!post) throw new Errors.PostNotFoundError();
   if (post.intent !== INTENTS.FOUND) throw new Errors.NotAFoundObjectError();
+  if (post.activeMatch) {
+    throw new Errors.InvalidCustodyStateError("managed_by_ticket");
+  }
   if (post.status === POST_STATUS.CLOSED)
     throw new Errors.PostNotEditableError("closed", post.closeReason);
   if (

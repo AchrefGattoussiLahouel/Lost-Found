@@ -9,8 +9,8 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     await connectDB();
-    startJobs();                       
     await connectRabbitMQ();
+    startJobs();
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
@@ -21,6 +21,9 @@ const startServer = async () => {
   }
 };
 
-process.on("SIGINT", () => { stopJobs(); process.exit(0); });
+process.on("SIGINT", () => {
+  stopJobs();
+  process.exit(0);
+});
 
 startServer();
