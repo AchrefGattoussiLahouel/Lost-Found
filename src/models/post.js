@@ -91,6 +91,7 @@ postSchema.index({
 });
 postSchema.index({ title: "text", description: "text" });
 postSchema.index({ place: 1 });
+postSchema.index({ createdAt: -1 }); // statistics: period filter
 postSchema.index({ user: 1, createdAt: -1 });
 postSchema.index({ status: 1, expiresAt: 1 });
 postSchema.index({ "custody.state": 1, "custody.depositDeadline": 1 });
