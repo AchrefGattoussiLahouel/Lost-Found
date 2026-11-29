@@ -6,7 +6,7 @@ const matchingService = new MatchingService({ posts: postService });
 
 export async function processPostCreated(event) {
   if (!validatePostCreatedEvent(event)) {
-    throw new Error("Invalid LOST post event");
+    throw new Error("Invalid POST_CREATED event");
   }
 
   const { postId, intent } = event.payload;

@@ -74,8 +74,8 @@ export class TicketService {
     return Ticket.find({
       $or: [{ lostId: postId }, { foundId: postId }],
     })
-      .populate("lostId", "intent title status user createdBy")
-      .populate("foundId", "intent title status user createdBy")
+      .populate("lostId", "intent title status createdBy")
+      .populate("foundId", "intent title status createdBy")
       .sort({ createdAt: -1 })
       .lean();
   }
@@ -90,8 +90,8 @@ export class TicketService {
     const skip = (page - 1) * limit;
     const [items, total] = await Promise.all([
       Ticket.find(filter)
-        .populate("lostId", "intent title status user createdBy")
-        .populate("foundId", "intent title status user createdBy")
+        .populate("lostId", "intent title status createdBy")
+        .populate("foundId", "intent title status createdBy")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -106,9 +106,7 @@ export class TicketService {
   }
 
   async listForUser(actor) {
-    const posts = await Post.find({
-      $or: [{ user: actor._id }, { createdBy: actor._id }],
-    }).select("_id");
+    const posts = await Post.find({ createdBy: actor._id }).select("_id");
 
     if (!posts.length) return [];
 
@@ -117,18 +115,27 @@ export class TicketService {
     return Ticket.find({
       $or: [{ lostId: { $in: postIds } }, { foundId: { $in: postIds } }],
       status: {
-        $in: [TICKET_STATUS.PROPOSED, TICKET_STATUS.ACCEPTED],
+        $in: [
+          TICKET_STATUS.PROPOSED,
+          TICKET_STATUS.ACCEPTED,
+          TICKET_STATUS.MEETING_REQUESTED,
+          TICKET_STATUS.MEETING_CONFIRMED,
+          TICKET_STATUS.MEETING_REJECTED,
+          TICKET_STATUS.DEPOSIT_REQUESTED,
+          TICKET_STATUS.AT_STAFF,
+          TICKET_STATUS.RESTITUTED,
+        ],
       },
     })
       .populate(
         "lostId",
-        "intent title description lat lng status user createdBy",
+        "intent title description lat lng status activeMatch createdBy",
       )
       .populate(
         "foundId",
-        "intent title description lat lng status user createdBy",
+        "intent title description lat lng status activeMatch createdBy",
       )
-      .sort({ "scores.total": -1 })
+      .sort({ createdAt: -1 })
       .lean();
   }
 
@@ -136,11 +143,11 @@ export class TicketService {
     const ticket = await Ticket.findById(ticketId)
       .populate(
         "lostId",
-        "intent title description lat lng status activeMatch user createdBy",
+        "intent title description lat lng status activeMatch createdBy",
       )
       .populate(
         "foundId",
-        "intent title description lat lng status activeMatch user createdBy",
+        "intent title description lat lng status activeMatch createdBy",
       );
 
     if (!ticket) throw new NotFoundError("Ticket", ticketId);
@@ -258,16 +265,13 @@ export class TicketService {
   }
 
   isPostOwner(post, actor) {
-    return (
-      post?.user?.toString() === actor._id.toString() ||
-      post?.createdBy?.toString() === actor._id.toString()
-    );
+    return post.createdBy.toString() === actor._id.toString();
   }
 
   async loadTicketForOwner(ticketId, actor) {
     const ticket = await Ticket.findById(ticketId)
-      .populate("lostId", "_id status activeMatch user createdBy")
-      .populate("foundId", "_id status activeMatch user createdBy");
+      .populate("lostId", "_id status activeMatch createdBy")
+      .populate("foundId", "_id status activeMatch createdBy");
 
     if (!ticket) throw new NotFoundError("Ticket", ticketId);
 

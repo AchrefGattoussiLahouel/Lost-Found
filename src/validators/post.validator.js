@@ -25,8 +25,8 @@ const createPost = Joi.object({
   place: objectId.required(),
   start: fields.start.required(),
 
-  //just for the staff if there is no user given, a contact is required
-  user: objectId,
+  // Optional owner for staff-created posts.
+  createdBy: objectId,
   contact: Joi.object({
     name: Joi.string().trim().min(2).max(100).required(),
     phone: Joi.string().trim().max(20).required(),

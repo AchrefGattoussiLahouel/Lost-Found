@@ -56,13 +56,12 @@ const create = async (data, actor) => {
   };
 
   if (staff) {
-    doc.user = data.user ?? null;
-    if (!doc.user) {
+    const ownerId = data.createdBy;
+    doc.createdBy = ownerId ?? actor._id;
+    if (!ownerId) {
       if (!data.contact) throw new Errors.ContactRequiredError();
       doc.contact = data.contact;
     }
-  } else {
-    doc.user = actor._id;
   }
 
   if (data.intent === INTENTS.FOUND) {
@@ -84,7 +83,7 @@ const create = async (data, actor) => {
 
   const created = await Post.create(doc);
 
-  if (created.intent === INTENTS.LOST) {
+  if (created.intent === INTENTS.LOST || created.intent === INTENTS.FOUND) {
     await publishPostCreated(created);
   }
 
@@ -121,7 +120,7 @@ const findByIntent = async (intent) =>
 
 // List post created by or for the actor either the staff or the owner of the post
 const mine = async (actor, { page = 1, limit = 10, intent, status } = {}) => {
-  const filter = { $or: [{ user: actor._id }, { createdBy: actor._id }] };
+  const filter = { createdBy: actor._id };
   if (intent) filter.intent = intent;
   if (status) filter.status = status;
 

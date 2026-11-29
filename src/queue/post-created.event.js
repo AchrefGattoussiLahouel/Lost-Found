@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 
-const LOST_INTENT = "LOST";
+const VALID_INTENTS = new Set(["LOST", "FOUND"]);
 
 export function createPostCreatedEvent(post) {
   if (!post?._id) throw new Error("A persisted post with _id is required");
 
   const intent = String(post.intent ?? "").toUpperCase();
-  if (intent !== LOST_INTENT) {
-    throw new Error("Only LOST posts may create matching events");
+  if (!VALID_INTENTS.has(intent)) {
+    throw new Error("Post intent must be LOST or FOUND");
   }
 
   return {
@@ -27,6 +27,6 @@ export function validatePostCreatedEvent(event) {
     event.payload &&
     typeof event.payload.postId === "string" &&
     event.payload.postId.length > 0 &&
-    event.payload.intent === LOST_INTENT,
+    VALID_INTENTS.has(event.payload.intent),
   );
 }

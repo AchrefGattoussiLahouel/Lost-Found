@@ -36,7 +36,7 @@ class ContactRequiredError extends AppError {
     super({
       status: 422,
       code: "CONTACT_REQUIRED",
-      message: "A contact is required when no user is given.",
+      message: "A contact is required when no createdBy or owner is given.",
       details: { contact: [{ code: "FIELD_REQUIRED", params: {} }] },
     });
   }
