@@ -6,6 +6,7 @@ import { Scorer } from "./matching/Scorer.js";
 import { TierClassifier } from "./matching/TierClassifier.js";
 import { MatchCriteria } from "./matching/MatchCriteria.js";
 import { MatchExplanation } from "./matching/MatchExplanation.js";
+import notificationService from "./notification.service.js";
 
 export class MatchingService {
   constructor({
@@ -95,6 +96,15 @@ export class MatchingService {
       tier,
       reasons: this.explanation.build(scores, distance),
     });
+
+    if (result.notify) {
+      await notificationService.notifyMatchingFound({
+        recipient: lost.createdBy,
+        matchingId: result.ticket._id,
+        postId: found._id,
+        score: scores.total,
+      });
+    }
 
     return {
       ticketId: result.ticket._id,
