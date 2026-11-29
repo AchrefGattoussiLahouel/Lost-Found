@@ -1,4 +1,13 @@
-import { body, res, ref, secured, errors, query, pathId, pageParams } from "../helpers.js";
+import {
+  body,
+  res,
+  ref,
+  secured,
+  errors,
+  query,
+  pathId,
+  pageParams,
+} from "../helpers.js";
 import { INTENTS, POST_STATUS } from "../../../src/constants/post.js";
 
 const objectId = { type: "string", pattern: "^[0-9a-fA-F]{24}$" };
@@ -9,12 +18,28 @@ const fields = {
   category: objectId,
   place: objectId,
   placeDetails: { type: "string", maxLength: 200 },
-  start: { type: "string", format: "date-time", description: "Cannot be in the future" },
-  end: { type: "string", format: "date-time", description: "Must be after start" },
+  start: {
+    type: "string",
+    format: "date-time",
+    description: "Cannot be in the future",
+  },
+  end: {
+    type: "string",
+    format: "date-time",
+    description: "Must be after start",
+  },
   color: { type: "string", maxLength: 20 },
   brand: { type: "string", maxLength: 50 },
-  photos: { type: "array", maxItems: 5, items: { type: "string", format: "uri" } },
-  secret_detail: { type: "string", maxLength: 300, description: "Visible to staff only" },
+  photos: {
+    type: "array",
+    maxItems: 5,
+    items: { type: "string", format: "uri" },
+  },
+  secret_detail: {
+    type: "string",
+    maxLength: 300,
+    description: "Visible to staff only",
+  },
 };
 
 const listQuery = [
@@ -47,7 +72,10 @@ export default {
         properties: {
           intent: { type: "string", enum: Object.values(INTENTS) },
           ...fields,
-          createdBy: { ...objectId, description: "Optional owner (staff only)" },
+          createdBy: {
+            ...objectId,
+            description: "Optional owner (staff only)",
+          },
           contact: {
             type: "object",
             required: ["name", "phone"],
@@ -120,7 +148,8 @@ export default {
     get: {
       tags: ["Posts"],
       summary: "Get a post",
-      description: "Only the owner, the creator or staff can view it. Others get 404.",
+      description:
+        "Only the owner, the creator or staff can view it. Others get 404.",
       security: secured,
       parameters: [pathId("id")],
       responses: {
@@ -131,7 +160,8 @@ export default {
     patch: {
       tags: ["Posts"],
       summary: "Update a post",
-      description: "Only while the post is `active`. At least one field is required.",
+      description:
+        "Only while the post is `active`. At least one field is required.",
       security: secured,
       parameters: [pathId("id")],
       requestBody: body({
@@ -152,6 +182,52 @@ export default {
       responses: {
         200: res("Deleted", ref("Message")),
         ...errors("NotFound", "Conflict"),
+      },
+    },
+  },
+  "/api/post/{id}/deposit": {
+    post: {
+      tags: ["Posts"],
+      summary: "Declare that I deposited a found item at the office",
+      description:
+        "Only the owner of a FOUND post. Custody must be WITH_FINDER or DEPOSIT_REQUIRED; " +
+        "it becomes OFFICE_PENDING until the staff confirms reception. " +
+        "Returns 409 if the post is already deposited, closed, not a found item, " +
+        "or linked to a match (use the restitution endpoint instead: `managed_by_ticket`).",
+      security: secured,
+      parameters: [pathId("id")],
+      responses: {
+        200: postResult("Deposit recorded"),
+        ...errors("Forbidden", "NotFound", "Conflict"),
+      },
+    },
+  },
+  "/api/post/{id}/receive": {
+    post: {
+      tags: ["Posts"],
+      summary:
+        "Confirm reception of a found item at the office (ADMIN, PERSONNEL)",
+      description:
+        "Staff only. Custody must be WITH_FINDER, DEPOSIT_REQUIRED or OFFICE_PENDING; " +
+        "it becomes AT_OFFICE and the storage spot is recorded. " +
+        "Returns 409 if the post is closed, not a found item, or linked to a match.",
+      security: secured,
+      parameters: [pathId("id")],
+      requestBody: body({
+        type: "object",
+        required: ["storageSpot"],
+        properties: {
+          storageSpot: {
+            type: "string",
+            minLength: 1,
+            maxLength: 100,
+            description: "Where the item is stored, e.g. Shelf 3",
+          },
+        },
+      }),
+      responses: {
+        200: postResult("Object received at the office"),
+        ...errors("Forbidden", "NotFound", "Conflict"),
       },
     },
   },
