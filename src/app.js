@@ -1,4 +1,6 @@
 import express from "express";
+import swaggerUi from "swagger-ui-express";
+import spec from "./docs/index.js";
 import errorHandler from "./middlewares/errorHandler.js";
 import authRoutes from "./routes/auth.routes.js";
 import postRoutes from "./routes/post.routes.js";
@@ -32,6 +34,10 @@ app.use("/api/moderation", moderationRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/posts/search", searchRoutes);
 
+if (process.env.NODE_ENV !== "production") {
+  app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(spec));
+  app.get("/api-docs.json", (req, res) => res.json(spec));
+}
 // Error handler (must be last)
 app.use(errorHandler);
 
