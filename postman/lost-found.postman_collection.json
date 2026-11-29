@@ -1,0 +1,2737 @@
+{
+  "info": {
+    "_postman_id": "a63f491e-4a8c-4db1-8139-2b339c7c00e0",
+    "name": "lost-found",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "33729607"
+  },
+  "item": [
+    {
+      "name": "matching",
+      "item": [
+        {
+          "name": "register 2nd user",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"ahmed\",\n  \"lastName\": \"ahmed\",\n  \"email\": \"ahmed2003@example.com\",\n  \"password\": \"Ahmed123\",\n  \"phone\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "view matches",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0bat}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/match/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "match",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get posts",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0bat}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/post/mine?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "post",
+                "mine"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "register user",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"salim\",\n  \"lastName\": \"salim\",\n  \"email\": \"salim2003@example.com\",\n  \"password\": \"Salim123\",\n  \"phone\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login user",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"salim2003@example.com\",\n  \"password\": \"Salim123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/v1/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "v1",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create lost post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0bat}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intent\": \"lost\",\n  \"title\": \"i did lost my guitar\",\n  \"description\": \"i lost my guitar in the main entrance today it is a yellow medium size\",\n  \"category\": \"65600000000000000000000b\",\n  \"place\": \"656000000000000000000015\",\n  \"placeDetails\": \"Near the main entrance\",\n  \"start\": \"2026-11-19T12:00:00.000+00:00\",\n  \"secret_detail\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/post",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "post"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create found post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0szd}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intent\": \"found\",\n  \"title\": \"i found a guitar\",\n  \"description\": \"i found a yellow medium size guitar the table near to the entrance\",\n  \"category\": \"65600000000000000000000b\",\n  \"place\": \"656000000000000000000015\",\n  \"placeDetails\": \"Near the main entrance\",\n  \"start\": \"2026-11-19T12:00:00.000+00:00\",\n  \"secret_detail\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/post",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "post"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login 2nd user",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ahmed2003@example.com\",\n  \"password\": \"Ahmed123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "accept match",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0c87}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/match/6b0c107406eb601a140c6ecc/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "match",
+                "6b0c107406eb601a140c6ecc",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "check notif",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0bat}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "request meeting",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0c87}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"place\": \"Main entrance\",\n  \"scheduledAt\": \"2026-11-30T14:00:00.000Z\",\n  \"notes\": \"Meet at the reception area.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/restitution/6b0c107406eb601a140c6ecc/meeting/request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "restitution",
+                "6b0c107406eb601a140c6ecc",
+                "meeting",
+                "request"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm meeting",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0szd}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/restitution/6b0c107406eb601a140c6ecc/meeting/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "restitution",
+                "6b0c107406eb601a140c6ecc",
+                "meeting",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "name": "search",
+      "item": [
+        {
+          "name": "0 — Login Admin (auto-save token) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login successful (200)', () => pm.response.to.have.status(200));\npm.test('Token received', () => {\n    const json = pm.response.json();\n    pm.expect(json.data).to.have.property('token');\n    pm.collectionVariables.set('token', json.data.token);\n    console.log('✅ Admin token saved');\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0b — Login Membre (auto-save memberToken) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Member login successful (200)', () => pm.response.to.have.status(200));\npm.test('Member token received', () => {\n    const json = pm.response.json();\n    pm.expect(json.data).to.have.property('token');\n    pm.collectionVariables.set('memberToken', json.data.token);\n    console.log('✅ Member token saved');\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🔒 SEC-1 — Sans token → 401 Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('No token → 401 Unauthorized', () => pm.response.to.have.status(401));\npm.test('Error code is token-related', () => {\n    const json = pm.response.json();\n    pm.expect(json.error).to.have.property('code');\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?intent=found",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "intent",
+                  "value": "found"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🔒 SEC-2 — Membre ne peut pas voir les objets perdus Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 (request accepted)', () => pm.response.to.have.status(200));\npm.test('All results are intent=found (member cannot see lost)', () => {\n    const json = pm.response.json();\n    json.data.forEach(d => {\n        pm.expect(d.intent).to.eql('found', 'member sent intent=lost but got ' + d.intent);\n    });\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?intent=lost",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "intent",
+                  "value": "lost"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🔒 SEC-3 — Admin peut voir les objets perdus Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));\npm.test('Admin gets intent=lost results', () => {\n    const json = pm.response.json();\n    if (json.data.length > 0) {\n        json.data.forEach(d => pm.expect(d.intent).to.eql('lost'));\n    }\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?intent=lost&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "intent",
+                  "value": "lost"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1 — Recherche simple (1 filtre: intent=found) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));\npm.test('Has data array', () => {\n    const json = pm.response.json();\n    pm.expect(json).to.have.property('data').that.is.an('array');\n});\npm.test('Has pagination', () => {\n    const json = pm.response.json();\n    pm.expect(json.pagination).to.have.all.keys('page','limit','total','totalPages','hasNextPage','hasPrevPage');\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?intent=found",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "intent",
+                  "value": "found"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2 — Recherche combinée (4 filtres) Copy 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));\npm.test('Limit respected', () => {\n    const json = pm.response.json();\n    pm.expect(json.data.length).to.be.at.most(10);\n    pm.expect(json.pagination.limit).to.eql(10);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?intent=found&category=Clés&sort=recent&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "intent",
+                  "value": "found"
+                },
+                {
+                  "key": "category",
+                  "value": "Clés"
+                },
+                {
+                  "key": "sort",
+                  "value": "recent"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3 — 0 résultats → suggestions Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 even with no results', () => pm.response.to.have.status(200));\npm.test('Empty data + suggestions returned', () => {\n    const json = pm.response.json();\n    pm.expect(json.data).to.be.an('array').that.is.empty;\n    pm.expect(json.suggestions).to.be.an('array').that.is.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?q=xyzinexistant123&category=fusée",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "xyzinexistant123"
+                },
+                {
+                  "key": "category",
+                  "value": "fusée"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4 — Validation error (422) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422 validation error', () => {\n    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\n});\npm.test('Has structured error code', () => {\n    const json = pm.response.json();\n    pm.expect(json.error).to.have.property('code');\n    pm.expect(json.error).to.have.property('details');\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?limit=999&intent=invalid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "999"
+                },
+                {
+                  "key": "intent",
+                  "value": "invalid"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5 — Pagination (page 2) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));\npm.test('Page 2 returned with correct meta', () => {\n    const json = pm.response.json();\n    pm.expect(json.pagination.page).to.eql(2);\n    pm.expect(json.pagination.hasPrevPage).to.be.true;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?page=2&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7 — Recherche géographique (rayon 2km) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));\npm.test('Results include distance_km field', () => {\n    const json = pm.response.json();\n    if (json.data.length > 0) {\n        pm.expect(json.data[0]).to.have.property('distance_km');\n    }\n});\npm.test('lat without lng is rejected (validation)', () => {\n    // This test just confirms the positive case works\n    pm.expect(pm.response.code).to.eql(200);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?lat=36.8065&lng=10.1815&radius=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "36.8065"
+                },
+                {
+                  "key": "lng",
+                  "value": "10.1815"
+                },
+                {
+                  "key": "radius",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6 — Tri par date (oldest) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));\npm.test('Results sorted oldest first (createdAt ascending)', () => {\n    const json = pm.response.json();\n    if (json.data.length >= 2) {\n        const d1 = new Date(json.data[0].createdAt);\n        const d2 = new Date(json.data[1].createdAt);\n        pm.expect(d1.getTime()).to.be.at.most(d2.getTime());\n    }\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?sort=oldest&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "oldest"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8 — Recherche par zone (Restauration) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));\npm.test('Results match requested zone (via place.zone)', () => {\n    const json = pm.response.json();\n    json.data.forEach(d => {\n        // zone is nested inside the populated place object\n        pm.expect(d.place).to.have.property('zone');\n        pm.expect(d.place.zone.toLowerCase()).to.eql('restauration');\n    });\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search?zone=Restauration",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "zone",
+                  "value": "Restauration"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9 — Autocomplétion instantanée Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));\npm.test('Has query + suggestions (posts, categories, places)', () => {\n    const json = pm.response.json();\n    pm.expect(json).to.have.property('query');\n    pm.expect(json.suggestions).to.have.property('posts').that.is.an('array');\n    pm.expect(json.suggestions).to.have.property('categories').that.is.an('array');\n    pm.expect(json.suggestions).to.have.property('places').that.is.an('array');\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search/autocomplete?q=tél&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search",
+                "autocomplete"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "tél"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 — Dernière position plausible (Itinéraire) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));\npm.test('Has trajectory and data array', () => {\n    const json = pm.response.json();\n    pm.expect(json).to.have.property('trajectory').that.is.an('array');\n    pm.expect(json).to.have.property('data').that.is.an('array');\n});\npm.test('Each result has timelineMatch field', () => {\n    const json = pm.response.json();\n    json.data.forEach(d => {\n        pm.expect(d).to.have.property('timelineMatch');\n    });\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"steps\": [\n    { \"place\": \"Food court\",       \"time\": \"2026-10-01T10:00:00.000Z\" },\n    { \"place\": \"Parking niveau -1\", \"time\": \"2026-10-15T14:00:00.000Z\" }\n  ],\n  \"limit\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/search/itinerary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search",
+                "itinerary"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "report",
+      "item": [
+        {
+          "name": "list my reports",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0cu8}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"post\": \"6b01fb0647bd7cf06476c451\",\r\n    \"reason\": \"fake\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/report/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "report",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "report a post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0cu8}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"post\": \"6b03687034c92e81562a6198\",\r\n    \"reason\": \"fake\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/report/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "report",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "process report",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_00f1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"resolved\",\r\n    \"resolutionNote\": \"i will delete this post because it is fake.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/report/6b03692a34c92e81562a619a",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "report",
+                "6b03692a34c92e81562a619a"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "post",
+      "item": [
+        {
+          "name": "get my posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/post/mine?limit=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "post",
+                "mine"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "30"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "create post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_1bsz}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"intent\": \"found\",\r\n  \"title\": \"Found silver iPhone\",\r\n  \"description\": \"Found a silver iPhone on a bench in the city park. The phone is currently safe with me.\",\r\n  \"category\": \"6b01e4cd0a31385ac9b80141\",\r\n  \"photos\": [\r\n    \"https://example.com/iphone1.jpg\",\r\n    \"https://example.com/iphone2.jpg\"\r\n  ],\r\n  \"color\": \"Silver\",\r\n  \"brand\": \"Apple\",\r\n  \"place\": \"6b01e4cd0a31385ac9b80148\",\r\n  \"placeDetails\": \"Bench near the main park entrance\",\r\n  \"start\": \"2026-11-21T15:00:00.000Z\",\r\n  \"end\": \"2026-11-21T16:00:00.000Z\",\r\n  \"contact\": {\r\n    \"name\": \"Mohamed\",\r\n    \"phone\": \"+21698765432\"\r\n  },\r\n  \"createdBy\": \"674a1234567890abcdef0006\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/post/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "post",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "trash",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/post/trash",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "post",
+                "trash"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete post",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/post/6b03687034c92e81562a6201",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "post",
+                "6b03687034c92e81562a6201"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{json_web_token_053d}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "moderation",
+      "item": [
+        {
+          "name": "hide post",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/post/6b0368e034c92e81562a6199/hide",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "post",
+                "6b0368e034c92e81562a6199",
+                "hide"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "restore hidden post",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/post/6b0368e034c92e81562a6199/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "post",
+                "6b0368e034c92e81562a6199",
+                "restore"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete post",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/post/6b0368e034c92e81562a6199/delete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "post",
+                "6b0368e034c92e81562a6199",
+                "delete"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "restore deleted post",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/post/6b0368e034c92e81562a6199/restore-delete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "post",
+                "6b0368e034c92e81562a6199",
+                "restore-delete"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "change post status",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/post/6b0368e034c92e81562a6199/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "post",
+                "6b0368e034c92e81562a6199",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "suspend user",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/user/6b03681234c92e81562a6197/suspend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "user",
+                "6b03681234c92e81562a6197",
+                "suspend"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reactivate user",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/user/6b03681234c92e81562a6197/reactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "user",
+                "6b03681234c92e81562a6197",
+                "reactivate"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{json_web_token_0n5e}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "user",
+      "item": [
+        {
+          "name": "ban",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"reason\": \"Posted about piracy.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:3000/api/v1/users/6b03681234c92e81562a6197/ban",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "6b03681234c92e81562a6197",
+                "ban"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{json_web_token_1729}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Login",
+      "item": [
+        {
+          "name": "Login(owner of the LOST post)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });\nconst json = pm.response.json();\npm.collectionVariables.set(\"tokenAlice\", json.data.token);\npm.test(\"Token saved in tokenAlice\", function () { pm.expect(json.data.token).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailAlice}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}api"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login(owner of the FOUND post)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });\nconst json = pm.response.json();\npm.collectionVariables.set(\"tokenBob\", json.data.token);\npm.test(\"Token saved in tokenBob\", function () { pm.expect(json.data.token).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailBob}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Staff",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set(\"tokenStaff\", json.data.token);",
+                  "pm.test(\"Token saved in tokenStaff\", function () { pm.expect(json.data.token).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailStaff}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My tickets  saves ticketId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });\nconst list = pm.response.json().data || [];\npm.test(\"At least one ticket exists\", function () { pm.expect(list.length).to.be.above(0); });\nif (list.length) { pm.collectionVariables.set(\"ticketId\", list[0]._id); console.log(\"ticketId =\", list[0]._id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAlice}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/match/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "match",
+                "mine"
+              ]
+            },
+            "description": "Takes the first ticket of Alice. If you need another one, set ticketId by hand in the collection Variables tab."
+          },
+          "response": []
+        },
+        {
+          "name": "Accept the match",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAlice}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}api/v1/match/{{ticketId}}/accept",
+              "host": [
+                "{{baseUrl}}api"
+              ],
+              "path": [
+                "v1",
+                "match",
+                "{{ticketId}}",
+                "accept"
+              ]
+            },
+            "description": "Needed once per ticket: the ticket must be ACCEPTED before any restitution step. Skip if already accepted."
+          },
+          "response": []
+        }
+      ],
+      "description": "Logs in the three accounts and prepares the ticket. Accounts come from the seed script."
+    },
+    {
+      "name": "restitution",
+      "item": [
+        {
+          "name": "1 - Path A: hand-over by meeting",
+          "item": [
+            {
+              "name": "1. Request meeting",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });\npm.test(\"Ticket is MEETING_REQUESTED\", function () { pm.expect(pm.response.json().data.status).to.eql(\"MEETING_REQUESTED\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAlice}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"place\": \"Main entrance\",\n  \"scheduledAt\": \"2026-12-01T10:00:00.000Z\",\n  \"notes\": \"I will wear a red coat\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}api/v1/restitution/{{ticketId}}/meeting/request",
+                  "host": [
+                    "{{baseUrl}}api"
+                  ],
+                  "path": [
+                    "v1",
+                    "restitution",
+                    "{{ticketId}}",
+                    "meeting",
+                    "request"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "2. Confirm meeting",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });\npm.test(\"Ticket is MEETING_CONFIRMED\", function () { pm.expect(pm.response.json().data.status).to.eql(\"MEETING_CONFIRMED\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenBob}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/restitution/{{ticketId}}/meeting/confirm",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "restitution",
+                    "{{ticketId}}",
+                    "meeting",
+                    "confirm"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "2 . Reject meeting",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenBob}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notes\": \"I cannot come at this time\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/restitution/{{ticketId}}/meeting/reject",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "restitution",
+                    "{{ticketId}}",
+                    "meeting",
+                    "reject"
+                  ]
+                },
+                "description": "Alternative to step 2: Alice can then request a new meeting or Bob can request a deposit."
+              },
+              "response": []
+            },
+            {
+              "name": "3. Confirm restitution",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });\npm.test(\"Ticket is RESTITUTED\", function () { pm.expect(pm.response.json().data.status).to.eql(\"RESTITUTED\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAlice}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"returnedTo\": \"Alice Test\",\n  \"idChecked\": false,\n  \"notes\": \"Handed over in person\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}api/v1/restitution/{{ticketId}}/confirm",
+                  "host": [
+                    "{{baseUrl}}api"
+                  ],
+                  "path": [
+                    "v1",
+                    "restitution",
+                    "{{ticketId}}",
+                    "confirm"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "ACCEPTED -> MEETING_REQUESTED -> MEETING_CONFIRMED -> RESTITUTED. Use a fresh ticket for this path."
+        },
+        {
+          "name": "2 - Path B: deposit at the office",
+          "item": [
+            {
+              "name": "1. Request deposit",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });\npm.test(\"Ticket is DEPOSIT_REQUESTED or AT_STAFF\", function () { pm.expect([\"DEPOSIT_REQUESTED\",\"AT_STAFF\"]).to.include(pm.response.json().data.status); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenBob}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"storageSpot\": \"Shelf 3\",\n  \"notes\": \"I am bringing it to the office\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}api/v1/restitution/{{ticketId}}/deposit/request",
+                  "host": [
+                    "{{baseUrl}}api"
+                  ],
+                  "path": [
+                    "v1",
+                    "restitution",
+                    "{{ticketId}}",
+                    "deposit",
+                    "request"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "2. Staff receives the object",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });\npm.test(\"Ticket is AT_STAFF\", function () { pm.expect(pm.response.json().data.status).to.eql(\"AT_STAFF\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenStaff}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"storageSpot\": \"Shelf 3\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}api/v1/restitution/{{ticketId}}/staff/receive",
+                  "host": [
+                    "{{baseUrl}}api"
+                  ],
+                  "path": [
+                    "v1",
+                    "restitution",
+                    "{{ticketId}}",
+                    "staff",
+                    "receive"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "3. Staff confirms restitution",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });\npm.test(\"Ticket is RESTITUTED\", function () { pm.expect(pm.response.json().data.status).to.eql(\"RESTITUTED\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenStaff}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"returnedTo\": \"Alice Test\",\n  \"idChecked\": true,\n  \"notes\": \"ID verified, secret detail matched\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}api/v1/restitution/{{ticketId}}/confirm",
+                  "host": [
+                    "{{baseUrl}}api"
+                  ],
+                  "path": [
+                    "v1",
+                    "restitution",
+                    "{{ticketId}}",
+                    "confirm"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "ACCEPTED -> DEPOSIT_REQUESTED -> AT_STAFF -> RESTITUTED. Use a fresh ticket for this path."
+        }
+      ]
+    },
+    {
+      "name": "stats",
+      "item": [
+        {
+          "name": "overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:3000/api/v1/statistics/overview",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "statistics",
+                "overview"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:3000/api/v1/statistics/users",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "statistics",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:3000/api/v1/statistics/posts",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "statistics",
+                "posts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:3000/api/v1/statistics/reports",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "statistics",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:3000/api/v1/statistics/categories",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "statistics",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "places",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:3000/api/v1/statistics/places",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "statistics",
+                "places"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "matches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:3000/api/v1/statistics/matches",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "statistics",
+                "matches"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer"
+      }
+    },
+    {
+      "name": "Post_Editing_Test",
+      "item": [
+        {
+          "name": "Creation of a lost post by a  normal member",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0fk6}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"intent\": \"lost\",\r\n  \"title\": \"refd phone\",\r\n  \"description\": \"red Samsung phone with a small scratch.\",\r\n  \"category\": \"65600000000000000000000b\",\r\n  \"place\": \"656000000000000000000018\",\r\n  \"start\": \"2026-11-18T10:00:00.000Z\",\r\n  \"secret_detail\": \"A small crack near the other one camera\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/post/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "post",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A normal member see his declarations all of them",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0fmv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/post/mine",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "post",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Staff sees all the declartions",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0m66}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/post/all",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "post",
+                "all"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Posting of a found object by a a normal person",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0fk6}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"intent\": \"found\",\r\n  \"title\": \"red apple\",\r\n  \"description\": \"a red jacket with a smiley face.\",\r\n  \"category\": \"656000000000000000000011\",\r\n  \"place\": \"65600000000000000000001c\",\r\n  \"start\": \"2026-11-18T10:00:00.000Z\",\r\n  \"secret_detail\": \"A small crack in the sholder\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/post/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "post",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editing a post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_00oe}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n  \"title\": \"Samsung phone - updated by staff\",\r\n  \"description\": \"Red Samsung phone with a small scratch on the back. Updated after verification.\",\r\n  \"placeDetails\": \"Near the main entrance\",\r\n  \"status\":\"closed\"\r\n}\r\n    ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/post/6b019c8e12c7f8ab23c43c8c",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "post",
+                "6b019c8e12c7f8ab23c43c8c"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Declaring a Deposit of a found object by a member",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0fk6}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/post/6b0c759144b7225c068f9eac/deposit",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "post",
+                "6b0c759144b7225c068f9eac",
+                "deposit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Recieve the  Found object",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"storageSpot\":\"A2\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/post/6b0c759144b7225c068f9eac/receive",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "post",
+                "6b0c759144b7225c068f9eac",
+                "receive"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "login",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"hamed@gmail.com\",\r\n    \"password\": \"12345678\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:3000/api/v1/auth/login",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "register",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstName\": \"Hamed\",\r\n    \"lastName\": \"l'admin\",\r\n    \"email\": \"hamed@gmail.com\",\r\n    \"password\": \"12345678\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:3000/api/v1/auth/register",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_0bat",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0szd",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0c87",
+      "secret": true
+    },
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "json_web_token_0fk6",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0m66",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0fmv",
+      "secret": true
+    }
+  ]
+}

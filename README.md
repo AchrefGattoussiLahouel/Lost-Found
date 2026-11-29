@@ -44,24 +44,19 @@ A lost-and-found management and item-matching solution designed for shopping mal
    npm run worker:matching
    ```
 
-
 ## API documentation
 
 The API is documented with OpenAPI 3. The source lives in `docs/swagger/` and is built from the same constants the API uses, so enums stay in sync.
 
-| Command               | What it does                                                                                                   |
-| --------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `npm run docs`        | Serves only the Swagger UI . No database, RabbitMQ or `.env` needed.      |
-| `npm run docs:export` | Generates `docs/openapi.yaml` (import it in Postman or https://editor.swagger.io).                             |
-| `npm run dev`         | The full API also serves the docs (disabled when `NODE_ENV=production`). |
+| Command               | What it does                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `npm run docs`        | Serves only the Swagger UI . No database, RabbitMQ or `.env` needed.               |
+| `npm run docs:export` | Generates `docs/openapi.yaml` (import it in Postman or https://editor.swagger.io). |
+| `npm run dev`         | The full API also serves the docs (disabled when `NODE_ENV=production`).           |
 
 Re-run `npm run docs:export` and commit `docs/openapi.yaml` after changing any file in `docs/swagger/`.
 
 To try protected routes in Swagger UI: call `POST /api/auth/login`, copy the `token`, click **Authorize** and paste it (without `Bearer `). The **Try it out** button only works when the full API is running.
-
-## Postman
-
-Import `docs/openapi.yaml` into Postman to get every endpoint as a collection.
 
 ## Scripts
 
@@ -77,41 +72,14 @@ Import `docs/openapi.yaml` into Postman to get every endpoint as a collection.
 
 ## API overview
 
-| Base path            | Description                                                 |
-| -------------------- | ----------------------------------------------------------- |
-| `/api/auth`          | Register, login, logout, email verification, password reset |
-| `/api/users`         | Account management, personnel (admin), ban / unban          |
-| `/api/post`          | Lost and found posts                                        |
-| `/api/posts/search`  | Search, autocomplete, itinerary search                      |
-| `/api/match`         | Automatic match tickets                                     |
-| `/api/restitution`   | Meeting, deposit and hand-over flow                         |
-| `/api/report`        | Post reports                                                |
-| `/api/moderation`    | Admin moderation of posts and users                         |
-| `/api/notifications` | In-app notifications                                        |
-
-### Roles
-
-`MEMBRE` (default), `PERSONNEL` (staff) and `ADMIN`.
-
-### Account lifecycle
-
-`register` creates a `PENDING` account and emails a verification link. Only `ACTIVE` accounts can log in. Moderation sets `SUSPENDED`, and deleting an account anonymizes it (`DELETED`).
-
-### Error format
-
-```json
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "...",
-    "retryable": false,
-    "details": {}
-  }
-}
-```
-
-Validation errors return `422`, with `details` mapping each field to `[{ code, params }]`.
-
-```
-
-```
+| Base path               | Description                                                 |
+| ----------------------- | ----------------------------------------------------------- |
+| `/api/v1/auth`          | Register, login, logout, email verification, password reset |
+| `/api/v1/users`         | Account management, personnel (admin), ban / unban          |
+| `/api/v1/post`          | Lost and found posts                                        |
+| `/api/v1/posts/search`  | Search, autocomplete, itinerary search                      |
+| `/api/v1/match`         | Automatic match tickets                                     |
+| `/api/v1/restitution`   | Meeting, deposit and hand-over flow                         |
+| `/api/v1/report`        | Post reports                                                |
+| `/api/v1/moderation`    | Admin moderation of posts and users                         |
+| `/api/v1/notifications` | In-app notifications                                        |
