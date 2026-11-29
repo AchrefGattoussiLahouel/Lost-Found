@@ -1,7 +1,6 @@
 import Notification from "../models/notification.js";
 
 class NotificationService {
-  // Créer une notification
   async createNotification({ recipient, type, title, message, data = {} }) {
     if (!recipient) {
       throw new Error("Notification recipient is required");
@@ -16,9 +15,15 @@ class NotificationService {
     });
   }
 
-  // Créer une notification lorsqu'un matching est trouvé
   async notifyMatchingFound({ recipient, matchingId, postId, score }) {
-    return await this.createNotification({
+    const existing = await Notification.findOne({
+      recipient,
+      type: "MATCH_FOUND",
+      "data.matchingId": matchingId,
+    });
+    if (existing) return existing;
+
+    return this.createNotification({
       recipient,
       type: "MATCH_FOUND",
       title: "Nouveau matching trouvé",
@@ -31,7 +36,23 @@ class NotificationService {
     });
   }
 
-  // Récupérer les notifications d'un utilisateur
+  async notifyTicketEvent({
+    recipient,
+    type,
+    title,
+    message,
+    ticketId,
+    data = {},
+  }) {
+    return this.createNotification({
+      recipient,
+      type,
+      title,
+      message,
+      data: { ticketId, ...data },
+    });
+  }
+
   async getUserNotifications(userId, page = 1, limit = 20) {
     const skip = (page - 1) * limit;
 
@@ -54,7 +75,6 @@ class NotificationService {
     };
   }
 
-  // Compter les notifications non lues
   async getUnreadCount(userId) {
     return await Notification.countDocuments({
       recipient: userId,
@@ -62,7 +82,6 @@ class NotificationService {
     });
   }
 
-  // Marquer une notification comme lue
   async markAsRead(notificationId, userId) {
     return await Notification.findOneAndUpdate(
       {
@@ -79,7 +98,6 @@ class NotificationService {
     );
   }
 
-  // Marquer toutes les notifications comme lues
   async markAllAsRead(userId) {
     return await Notification.updateMany(
       {

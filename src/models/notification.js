@@ -11,7 +11,17 @@ const notificationSchema = new mongoose.Schema(
 
     type: {
       type: String,
-      enum: ["MATCH_FOUND"],
+      enum: [
+        "MATCH_FOUND",
+        "MATCH_ACCEPTED",
+        "MATCH_REFUSED",
+        "MEETING_REQUESTED",
+        "MEETING_CONFIRMED",
+        "MEETING_REJECTED",
+        "DEPOSIT_REQUESTED",
+        "RECEIVED_BY_STAFF",
+        "RESTITUTED",
+      ],
       required: true,
     },
 

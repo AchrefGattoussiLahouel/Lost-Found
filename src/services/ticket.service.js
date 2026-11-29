@@ -6,6 +6,7 @@ import errors from "../errors/index.js";
 import { POST_STATUS } from "../constants/post.js";
 import { MatchHistoryService } from "./match-history.service.js";
 import { MATCH_HISTORY_EVENTS } from "../constants/match-history.js";
+import notificationService from "./notification.service.js";
 
 const { NotFoundError, ConflictError, AuthorizationError } = errors;
 
@@ -186,6 +187,24 @@ export class TicketService {
       },
     );
 
+    // Notify users about the accepted ticket
+    await Promise.all([
+      notificationService.notifyTicketEvent({
+        recipient: ticket.lostId.createdBy,
+        type: "MATCH_ACCEPTED",
+        title: "Match accepted",
+        message: "The match has been accepted.",
+        ticketId: ticket._id,
+      }),
+      notificationService.notifyTicketEvent({
+        recipient: ticket.foundId.createdBy,
+        type: "MATCH_ACCEPTED",
+        title: "Match accepted",
+        message: "The match has been accepted.",
+        ticketId: ticket._id,
+      }),
+    ]);
+
     return ticket;
   }
 
@@ -216,6 +235,24 @@ export class TicketService {
     );
 
     await this.releasePostsIfUnused(ticket);
+
+    // Notify users about the refused ticket
+    await Promise.all([
+      notificationService.notifyTicketEvent({
+        recipient: ticket.lostId.createdBy,
+        type: "MATCH_REFUSED",
+        title: "Match refused",
+        message: "The match has been refused.",
+        ticketId: ticket._id,
+      }),
+      notificationService.notifyTicketEvent({
+        recipient: ticket.foundId.createdBy,
+        type: "MATCH_REFUSED",
+        title: "Match refused",
+        message: "The match has been refused.",
+        ticketId: ticket._id,
+      }),
+    ]);
 
     return ticket;
   }

@@ -19,7 +19,7 @@ export class MatchHistoryService {
       lostPost: lostPost._id,
       foundPost: foundPost._id,
       actor: actor?._id ?? null,
-      actorRole: actor?.role ?? null,
+      actorRole: actor?.role ?? "SYSTEM",
       eventType,
       fromStatus,
       toStatus,

@@ -10,8 +10,10 @@ import {
 import { MATCH_HISTORY_EVENTS } from "../constants/match-history.js";
 import { MatchHistoryService } from "./match-history.service.js";
 import errors from "../errors/index.js";
+import notificationService from "./notification.service.js";
 
-const { NotFoundError, ConflictError, AuthorizationError } = errors;
+const { NotFoundError, ConflictError, AuthorizationError, ValidationError } =
+  errors;
 
 export class RestitutionService {
   constructor() {
@@ -53,9 +55,14 @@ export class RestitutionService {
     });
   }
 
-  async requestMeeting(ticketId, actor, data) {
+  async requestMeeting(ticketId, actor, data = {}) {
     const ticket = await this.load(ticketId);
     if (!this.isOwner(ticket.lostId, actor)) throw new AuthorizationError();
+    if (!data.place) {
+      throw new ValidationError({
+        place: [{ code: "FIELD_REQUIRED", params: {} }],
+      });
+    }
     this.assertTransition(ticket, [
       TICKET_STATUS.ACCEPTED,
       TICKET_STATUS.MEETING_REJECTED,
@@ -80,6 +87,14 @@ export class RestitutionService {
       ticket.meeting,
     );
 
+    await this.notify({
+      recipient: ticket.foundId.createdBy,
+      type: "MEETING_REQUESTED",
+      title: "Meeting requested",
+      message: "The lost-item owner requested a meeting.",
+      ticket,
+    });
+
     return ticket;
   }
 
@@ -103,6 +118,14 @@ export class RestitutionService {
       ticket.meeting,
     );
 
+    await this.notify({
+      recipient: ticket.lostId.createdBy,
+      type: "MEETING_CONFIRMED",
+      title: "Meeting confirmed",
+      message: "The found-item owner confirmed the meeting.",
+      ticket,
+    });
+
     return ticket;
   }
 
@@ -124,6 +147,15 @@ export class RestitutionService {
       ticket.status,
       ticket.meeting,
     );
+
+    await this.notify({
+      recipient: ticket.lostId.createdBy,
+      type: "MEETING_REJECTED",
+      title: "Meeting rejected",
+      message: "The found-item owner rejected the meeting.",
+      ticket,
+      data: { notes: data.notes ?? ticket.meeting.notes },
+    });
 
     return ticket;
   }
@@ -161,6 +193,14 @@ export class RestitutionService {
       { notes: data.notes ?? null, storageSpot: data.storageSpot ?? null },
     );
 
+    await this.notify({
+      recipient: ticket.lostId.createdBy,
+      type: "DEPOSIT_REQUESTED",
+      title: "Deposit requested",
+      message: "The found item has been requested for staff deposit.",
+      ticket,
+    });
+
     return ticket;
   }
 
@@ -193,6 +233,23 @@ export class RestitutionService {
       ticket.status,
       { storageSpot: data.storageSpot },
     );
+
+    await Promise.all([
+      this.notify({
+        recipient: ticket.lostId.createdBy,
+        type: "RECEIVED_BY_STAFF",
+        title: "Object received by staff",
+        message: "Staff has received the found item.",
+        ticket,
+      }),
+      this.notify({
+        recipient: ticket.foundId.createdBy,
+        type: "RECEIVED_BY_STAFF",
+        title: "Object received by staff",
+        message: "Your deposited item has been received by staff.",
+        ticket,
+      }),
+    ]);
 
     return ticket;
   }
@@ -258,6 +315,35 @@ export class RestitutionService {
       },
     );
 
+    await Promise.all([
+      this.notify({
+        recipient: ticket.lostId.createdBy,
+        type: "RESTITUTED",
+        title: "Object restituted",
+        message: "Your lost item restitution has been confirmed.",
+        ticket,
+      }),
+      this.notify({
+        recipient: ticket.foundId.createdBy,
+        type: "RESTITUTED",
+        title: "Object restituted",
+        message: "The found item restitution has been confirmed.",
+        ticket,
+      }),
+    ]);
+
     return ticket;
+  }
+
+  notify({ recipient, type, title, message, ticket, data }) {
+    if (!recipient) return null;
+    return notificationService.notifyTicketEvent({
+      recipient,
+      type,
+      title,
+      message,
+      ticketId: ticket._id,
+      data,
+    });
   }
 }

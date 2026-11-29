@@ -97,13 +97,21 @@ export class MatchingService {
       reasons: this.explanation.build(scores, distance),
     });
 
-    if (result.notify) {
-      await notificationService.notifyMatchingFound({
-        recipient: lost.createdBy,
-        matchingId: result.ticket._id,
-        postId: found._id,
-        score: scores.total,
-      });
+    if (result.notify || tier === "ALERT") {
+      await Promise.all([
+        notificationService.notifyMatchingFound({
+          recipient: lost.createdBy,
+          matchingId: result.ticket._id,
+          postId: found._id,
+          score: scores.total,
+        }),
+        notificationService.notifyMatchingFound({
+          recipient: found.createdBy,
+          matchingId: result.ticket._id,
+          postId: lost._id,
+          score: scores.total,
+        }),
+      ]);
     }
 
     return {
