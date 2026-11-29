@@ -1,23 +1,304 @@
 openapi: 3.0.3
 info:
-  title: Lost & Found API - Search & Exploration Module
-  description: |
-    API documentation for Binôme 2: Search & Exploration.
-    Handles multi-criteria filtering, full-text queries, bounding-box geolocation,
-    sorting, and scalable pagination for lost and found posts.
+  title: Lost & Found API
   version: 1.0.0
+  description: REST API for the Lost & Found platform.
 servers:
-  - url: http://localhost:5000/api
-    description: Local development server
-
+  - url: /
+tags:
+  - name: Auth
+    description: Registration, login, email verification, password reset
+  - name: Users
+    description: Account management, personnel and moderation
+  - name: Posts
+    description: Lost and found declarations
+  - name: Search
+    description: Search, autocomplete, itinerary
+  - name: Matches
+    description: Automatic match tickets
+  - name: Restitution
+    description: Meeting, deposit and hand-over flow
+  - name: Reports
+    description: Post reports and their processing
+  - name: Moderation
+    description: Admin actions on posts and users
+  - name: Notifications
+    description: In-app notifications
 paths:
-  /posts/search/itinerary:
+  /api/auth/register:
     post:
-      summary: Search by trajectory / Last plausible position
-      description: |
-        Finds objects found along the user's trajectory after the time they were at each location.
       tags:
-        - Search & Exploration
+        - Auth
+      summary: Register a new member account
+      description: Creates a PENDING account and emails a verification link (valid 24h). No token is returned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - firstName
+                - lastName
+                - email
+                - password
+              properties:
+                firstName:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+                lastName:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+                phone:
+                  type: string
+                  maxLength: 20
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: "#/components/schemas/User"
+                      message:
+                        type: string
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Log in
+      description: Only ACTIVE accounts can log in. Suspended and pending accounts are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: "#/components/schemas/User"
+                      token:
+                        type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/auth/me:
+    get:
+      tags:
+        - Auth
+      summary: Get the authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/auth/logout:
+    post:
+      tags:
+        - Auth
+      summary: Log out
+      description: Revokes the current token until its natural expiry.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/auth/verify-email:
+    post:
+      tags:
+        - Auth
+      summary: Verify an email address
+      description: Activates a PENDING account using the token from the email.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+                  minLength: 64
+                  maxLength: 64
+                  pattern: ^[0-9a-fA-F]{64}$
+                  description: Raw token from the email link
+      responses:
+        "200":
+          description: Email verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/auth/resend-verification:
+    post:
+      tags:
+        - Auth
+      summary: Resend the verification email
+      description: Always returns 200, whether or not the account exists, to avoid leaking registered emails.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        "200":
+          description: Request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/auth/forgot-password:
+    post:
+      tags:
+        - Auth
+      summary: Request a password reset email
+      description: Always returns 200. The reset link is valid for 1 hour and only sent to ACTIVE accounts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        "200":
+          description: Request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/auth/reset-password:
+    post:
+      tags:
+        - Auth
+      summary: Reset the password with a token
+      description: The token is single use. Tokens issued before the reset stop working.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - token
+                - newPassword
+              properties:
+                token:
+                  type: string
+                  minLength: 64
+                  maxLength: 64
+                  pattern: ^[0-9a-fA-F]{64}$
+                  description: Raw token from the email link
+                newPassword:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+      responses:
+        "200":
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/users/me/password:
+    patch:
+      tags:
+        - Users
+      summary: Change my password
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -25,124 +306,1415 @@ paths:
             schema:
               type: object
               required:
-                - steps
+                - currentPassword
+                - newPassword
               properties:
-                steps:
-                  type: array
-                  minItems: 1
-                  maxItems: 10
-                  items:
-                    type: object
-                    required:
-                      - place
-                      - time
-                    properties:
-                      place:
-                        type: string
-                        example: "Food court"
-                      time:
-                        type: string
-                        format: date-time
-                        example: "2026-10-01T12:00:00.000Z"
-                category:
+                currentPassword:
                   type: string
-                  example: "Sac"
-                q:
+                newPassword:
                   type: string
-                  example: "noir"
-                color:
-                  type: string
-                  example: "noir"
-                brand:
-                  type: string
-                  example: "Apple"
-                limit:
-                  type: integer
-                  minimum: 1
-                  maximum: 50
-                  default: 20
+                  minLength: 8
+                  maxLength: 128
+                  description: Must differ from the current password
       responses:
         "200":
-          description: Matching posts found along the user's path
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/users/me:
+    delete:
+      tags:
+        - Users
+      summary: Delete my account
+      description: Anonymizes the account. Lost posts and found posts still with the finder are deleted; found posts held by staff are kept.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Account deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/users/personnel:
+    get:
+      tags:
+        - Users
+      summary: List active personnel (ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        "200":
+          description: Personnel list
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  trajectory:
-                    type: array
-                    items:
-                      type: object
-                  total:
-                    type: integer
-                  synonymsUsed:
-                    type: array
-                    items:
-                      type: string
                   data:
                     type: array
                     items:
-                      allOf:
-                        - $ref: "#/components/schemas/Post"
-                        - type: object
-                          properties:
-                            timelineMatch:
-                              type: object
-                              properties:
-                                visitedPlace:
-                                  type: string
-                                userPassageTime:
-                                  type: string
-                                foundAtLocation:
-                                  type: string
-                                zone:
-                                  type: string
+                      $ref: "#/components/schemas/User"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "422":
-          description: Validation error
+          $ref: "#/components/responses/Validation"
+    post:
+      tags:
+        - Users
+      summary: Create a personnel account (ADMIN)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - firstName
+                - lastName
+                - email
+                - password
+              properties:
+                firstName:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+                lastName:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+                phone:
+                  type: string
+                  maxLength: 20
+      responses:
+        "201":
+          description: Personnel created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
-  /posts/search/autocomplete:
-    get:
-      summary: Real-time search autocomplete
-      description: |
-        Returns fast instant suggestions across post titles, categories, and mall places/zones
-        as the user types.
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/users/personnel/{id}:
+    patch:
       tags:
-        - Search & Exploration
+        - Users
+      summary: Update a personnel account (ADMIN)
+      description: At least one field is required. You cannot modify yourself.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                firstName:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+                lastName:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+                email:
+                  type: string
+                  format: email
+                phone:
+                  type: string
+                  maxLength: 20
+      responses:
+        "200":
+          description: Personnel updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+    delete:
+      tags:
+        - Users
+      summary: Delete a personnel account (ADMIN)
+      description: Anonymizes the account. You cannot delete yourself.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Personnel deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/users/{id}/ban:
+    patch:
+      tags:
+        - Users
+      summary: Suspend a user (ADMIN, PERSONNEL)
+      description: Sets the status to SUSPENDED. Only ACTIVE accounts can be suspended. Admins and yourself cannot be suspended, and only admins can suspend personnel.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        "200":
+          description: User suspended
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/users/{id}/unban:
+    patch:
+      tags:
+        - Users
+      summary: Restore a suspended user (ADMIN, PERSONNEL)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: User restored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/post:
+    post:
+      tags:
+        - Posts
+      summary: Create a lost or found post
+      description: Members create posts for themselves. Staff may create posts on behalf of someone, in which case `contact` is required when no owner is given. A found post by a member starts with custody WITH_FINDER and a deposit deadline; by staff it starts AT_OFFICE. Post expires after 30 days. Unknown category or place returns 422 (INVALID_CATEGORY, INVALID_PLACE, CONTACT_REQUIRED).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - intent
+                - title
+                - category
+                - place
+                - start
+              properties:
+                intent:
+                  type: string
+                  enum:
+                    - lost
+                    - found
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 120
+                description:
+                  type: string
+                  maxLength: 1000
+                category:
+                  type: string
+                  pattern: ^[0-9a-fA-F]{24}$
+                place:
+                  type: string
+                  pattern: ^[0-9a-fA-F]{24}$
+                placeDetails:
+                  type: string
+                  maxLength: 200
+                start:
+                  type: string
+                  format: date-time
+                  description: Cannot be in the future
+                end:
+                  type: string
+                  format: date-time
+                  description: Must be after start
+                color:
+                  type: string
+                  maxLength: 20
+                brand:
+                  type: string
+                  maxLength: 50
+                photos:
+                  type: array
+                  maxItems: 5
+                  items:
+                    type: string
+                    format: uri
+                secret_detail:
+                  type: string
+                  maxLength: 300
+                  description: Visible to staff only
+                createdBy:
+                  type: string
+                  pattern: ^[0-9a-fA-F]{24}$
+                  description: Optional owner (staff only)
+                contact:
+                  type: object
+                  required:
+                    - name
+                    - phone
+                  properties:
+                    name:
+                      type: string
+                      minLength: 2
+                      maxLength: 100
+                    phone:
+                      type: string
+                      maxLength: 20
+      responses:
+        "201":
+          description: Post created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Post"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/post/mine:
+    get:
+      tags:
+        - Posts
+      summary: List my posts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+        - name: intent
+          in: query
+          schema:
+            type: string
+            enum:
+              - lost
+              - found
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - matched
+              - closed
+      responses:
+        "200":
+          description: Page of posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PostPage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/post/all:
+    get:
+      tags:
+        - Posts
+      summary: List all posts (ADMIN, PERSONNEL)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+        - name: intent
+          in: query
+          schema:
+            type: string
+            enum:
+              - lost
+              - found
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - matched
+              - closed
+      responses:
+        "200":
+          description: Page of posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/PostPage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/post/trash:
+    get:
+      tags:
+        - Posts
+      summary: List my deleted posts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+        - name: intent
+          in: query
+          schema:
+            type: string
+            enum:
+              - lost
+              - found
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - matched
+              - closed
+      responses:
+        "200":
+          description: Page of deleted posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Post"
+                      meta:
+                        $ref: "#/components/schemas/PageMeta"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/post/{id}:
+    get:
+      tags:
+        - Posts
+      summary: Get a post
+      description: Only the owner, the creator or staff can view it. Others get 404.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Post
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Post"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+    patch:
+      tags:
+        - Posts
+      summary: Update a post
+      description: Only while the post is `active`. At least one field is required.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 120
+                description:
+                  type: string
+                  maxLength: 1000
+                category:
+                  type: string
+                  pattern: ^[0-9a-fA-F]{24}$
+                place:
+                  type: string
+                  pattern: ^[0-9a-fA-F]{24}$
+                placeDetails:
+                  type: string
+                  maxLength: 200
+                start:
+                  type: string
+                  format: date-time
+                  description: Cannot be in the future
+                end:
+                  type: string
+                  format: date-time
+                  description: Must be after start
+                color:
+                  type: string
+                  maxLength: 20
+                brand:
+                  type: string
+                  maxLength: 50
+                photos:
+                  type: array
+                  maxItems: 5
+                  items:
+                    type: string
+                    format: uri
+                secret_detail:
+                  type: string
+                  maxLength: 300
+                  description: Visible to staff only
+      responses:
+        "200":
+          description: Post updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Post"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+    delete:
+      tags:
+        - Posts
+      summary: Delete a post (soft delete)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/report:
+    post:
+      tags:
+        - Reports
+      summary: Report a post
+      description: You cannot report your own post (403 CANNOT_REPORT_OWN_POST) or report the same post twice (409 REPORT_ALREADY_EXISTS).
+      x-keep-403: true
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - post
+                - reason
+              properties:
+                post:
+                  type: string
+                  pattern: ^[0-9a-fA-F]{24}$
+                reason:
+                  type: string
+                  enum:
+                    - fake
+                    - inappropriate
+                    - duplicate
+                    - incorrect_info
+                    - personal_info
+                    - other
+                description:
+                  type: string
+                  maxLength: 500
+                  default: ""
+      responses:
+        "201":
+          description: Report submitted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      report:
+                        $ref: "#/components/schemas/Report"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+    get:
+      tags:
+        - Reports
+      summary: List all reports (ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - in_review
+              - resolved
+              - dismissed
+        - name: reason
+          in: query
+          schema:
+            type: string
+            enum:
+              - fake
+              - inappropriate
+              - duplicate
+              - incorrect_info
+              - personal_info
+              - other
+        - name: post
+          in: query
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum:
+              - newest
+              - oldest
+            default: newest
+      responses:
+        "200":
+          description: Page of reports
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Report"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/report/mine:
+    get:
+      tags:
+        - Reports
+      summary: List my reports
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+      responses:
+        "200":
+          description: Page of my reports
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Report"
+                  meta:
+                    $ref: "#/components/schemas/PageMeta"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/report/{id}:
+    get:
+      tags:
+        - Reports
+      summary: Get a report (ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      report:
+                        $ref: "#/components/schemas/Report"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+    patch:
+      tags:
+        - Reports
+      summary: Process a report (ADMIN)
+      description: "`resolutionNote` is required when status is `resolved` or `dismissed`. An already closed report returns 409 REPORT_ALREADY_CLOSED. An invalid transition returns 400 REPORT_STATUS_INVALID."
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - in_review
+                    - resolved
+                    - dismissed
+                resolutionNote:
+                  type: string
+                  maxLength: 1000
+      responses:
+        "200":
+          description: Report processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      report:
+                        $ref: "#/components/schemas/Report"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/moderation/post/{id}/hide:
+    patch:
+      tags:
+        - Moderation
+      summary: Hide a post (ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      post:
+                        $ref: "#/components/schemas/Post"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/moderation/post/{id}/restore:
+    patch:
+      tags:
+        - Moderation
+      summary: Unhide a post (ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      post:
+                        $ref: "#/components/schemas/Post"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/moderation/post/{id}/delete:
+    patch:
+      tags:
+        - Moderation
+      summary: Delete a post (ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      post:
+                        $ref: "#/components/schemas/Post"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/moderation/post/{id}/restore-delete:
+    patch:
+      tags:
+        - Moderation
+      summary: Restore a deleted post (ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      post:
+                        $ref: "#/components/schemas/Post"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/moderation/post/{id}/status:
+    patch:
+      tags:
+        - Moderation
+      summary: Force a post status (ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      post:
+                        $ref: "#/components/schemas/Post"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - active
+                    - matched
+                    - closed
+  /api/moderation/user/{id}/suspend:
+    patch:
+      tags:
+        - Moderation
+      summary: Suspend a user (ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/moderation/user/{id}/reactivate:
+    patch:
+      tags:
+        - Moderation
+      summary: Reactivate a user (ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/posts/search:
+    get:
+      tags:
+        - Search
+      summary: Search posts
+      description: Hidden posts are always excluded. `status` defaults to `active`. Staff can search lost and found posts. Everyone else is forced to `intent=found`. `zone`, `place` and the `lat`/`lng`/`radius` box are combined and must all match the same place. `category` accepts an id or an exact name (case-insensitive), `color` and `brand` are exact, case-insensitive matches. `q` is a full-text search over title and description with synonym expansion (`synonymsAdded` lists what was added). `from`/`to` select posts whose period overlaps the range. `sort=relevance` only works together with `q`. `lat` and `lng` must be sent together, and `to` requires `from`.
+      security:
+        - bearerAuth: []
       parameters:
         - name: q
           in: query
-          description: Search prefix or query string.
-          required: true
+          schema:
+            type: string
+            maxLength: 200
+        - name: intent
+          in: query
+          schema:
+            type: string
+            enum:
+              - lost
+              - found
+        - name: category
+          in: query
+          schema:
+            type: string
+            maxLength: 50
+        - name: zone
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: place
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: color
+          in: query
+          schema:
+            type: string
+            maxLength: 30
+        - name: brand
+          in: query
+          schema:
+            type: string
+            maxLength: 50
+        - name: lat
+          in: query
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+        - name: lng
+          in: query
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+        - name: radius
+          in: query
+          schema:
+            type: number
+            minimum: 0.1
+            maximum: 100
+            default: 5
+          description: Kilometres
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - matched
+              - closed
+            default: active
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum:
+              - recent
+              - oldest
+              - relevance
+            default: recent
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SearchPost"
+                  pagination:
+                    $ref: "#/components/schemas/PageMeta"
+                  suggestions:
+                    type: array
+                    items:
+                      type: string
+                    description: Tips shown only when there are 0 results
+                  synonymsAdded:
+                    type: array
+                    items:
+                      type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/posts/search/autocomplete:
+    get:
+      tags:
+        - Search
+      summary: Autocomplete post titles
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
           schema:
             type: string
             minLength: 1
             maxLength: 50
-          example: "tél"
+          required: true
         - name: intent
           in: query
-          description: Filter post suggestions by intent.
-          required: false
           schema:
             type: string
-            enum: [lost, found]
-          example: "lost"
+            enum:
+              - lost
+              - found
         - name: limit
           in: query
-          description: Maximum number of suggestions per category.
-          required: false
           schema:
             type: integer
             minimum: 1
             maximum: 10
             default: 5
-          example: 5
       responses:
         "200":
-          description: Autocomplete suggestions
+          description: Suggestions
           content:
             application/json:
               schema:
@@ -166,8 +1738,10 @@ paths:
                               type: string
                             category:
                               type: string
+                              nullable: true
                             place:
                               type: string
+                              nullable: true
                       categories:
                         type: array
                         items:
@@ -188,266 +1762,969 @@ paths:
                               type: string
                             zone:
                               type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "422":
-          description: Validation error
+          $ref: "#/components/responses/Validation"
+  /api/posts/search/itinerary:
+    post:
+      tags:
+        - Search
+      summary: Find found posts along an itinerary
+      description: Returns found posts located at one of the places on or after the time the owner was there. Always searches found posts, whatever the role.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - steps
+              properties:
+                steps:
+                  type: array
+                  minItems: 1
+                  maxItems: 10
+                  items:
+                    type: object
+                    required:
+                      - place
+                      - time
+                    properties:
+                      place:
+                        type: string
+                        minLength: 1
+                        maxLength: 100
+                      time:
+                        type: string
+                        format: date-time
+                category:
+                  type: string
+                  maxLength: 50
+                q:
+                  type: string
+                  maxLength: 200
+                color:
+                  type: string
+                  maxLength: 30
+                brand:
+                  type: string
+                  maxLength: 50
+                limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 50
+                  default: 20
+      responses:
+        "200":
+          description: Matching posts
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
-  /posts/search:
+                type: object
+                properties:
+                  trajectory:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  total:
+                    type: integer
+                  synonymsUsed:
+                    type: array
+                    items:
+                      type: string
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: "#/components/schemas/SearchPost"
+                        - type: object
+                          properties:
+                            timelineMatch:
+                              type: object
+                              nullable: true
+                              properties:
+                                visitedPlace:
+                                  type: string
+                                userPassageTime:
+                                  type: string
+                                  format: date-time
+                                foundAtLocation:
+                                  type: string
+                                zone:
+                                  type: string
+                  suggestions:
+                    type: array
+                    items:
+                      type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/match/mine:
     get:
-      summary: Search and explore posts
-      description: |
-        Retrieves active posts matching multiple optional criteria.
-        Returns recommendations/suggestions if no posts match.
       tags:
-        - Search & Exploration
+        - Matches
+      summary: List my match tickets
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Tickets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/match/history:
+    get:
+      tags:
+        - Matches
+      summary: List all tickets (ADMIN, PERSONNEL)
+      security:
+        - bearerAuth: []
       parameters:
-        - name: q
-          in: query
-          description: Full-text search keyword across post title and description.
-          required: false
-          schema:
-            type: string
-            maxLength: 200
-          example: "téléphone noir"
-
-        - name: intent
-          in: query
-          description: Filter by post intent.
-          required: false
-          schema:
-            type: string
-            enum: [lost, found]
-          example: "lost"
-
-        - name: category
-          in: query
-          description: Category name (case-insensitive match).
-          required: false
-          schema:
-            type: string
-            maxLength: 50
-          example: "téléphone"
-
-        - name: zone
-          in: query
-          description: Mall zone name (case-insensitive match).
-          required: false
-          schema:
-            type: string
-            maxLength: 100
-          example: "Food Court"
-
-        - name: lat
-          in: query
-          description: Center latitude for bounding-box radius search (-90 to 90). Must be paired with `lng`.
-          required: false
-          schema:
-            type: number
-            minimum: -90
-            maximum: 90
-          example: 36.8065
-
-        - name: lng
-          in: query
-          description: Center longitude for bounding-box radius search (-180 to 180). Must be paired with `lat`.
-          required: false
-          schema:
-            type: number
-            minimum: -180
-            maximum: 180
-          example: 10.1815
-
-        - name: radius
-          in: query
-          description: Search radius in kilometers.
-          required: false
-          schema:
-            type: number
-            minimum: 0.1
-            maximum: 100
-            default: 5
-          example: 2
-
-        - name: from
-          in: query
-          description: Start of the date filter window (ISO 8601).
-          required: false
-          schema:
-            type: string
-            format: date-time
-          example: "2026-11-01T00:00:00Z"
-
-        - name: to
-          in: query
-          description: End of the date filter window (ISO 8601). Must be >= `from`.
-          required: false
-          schema:
-            type: string
-            format: date-time
-          example: "2026-11-17T23:59:59Z"
-
-        - name: status
-          in: query
-          description: Filter by post status. Defaults to active.
-          required: false
-          schema:
-            type: string
-            enum: [active, resolved, expired]
-            default: active
-          example: "active"
-
-        - name: sort
-          in: query
-          description: Sort ordering for results.
-          required: false
-          schema:
-            type: string
-            enum: [recent, oldest, relevance]
-            default: recent
-          example: "recent"
-
         - name: page
           in: query
-          description: Page number for pagination.
-          required: false
           schema:
             type: integer
             minimum: 1
-            default: 1
-          example: 1
-
         - name: limit
           in: query
-          description: Maximum number of items per page (capped at 50 for performance).
-          required: false
           schema:
             type: integer
             minimum: 1
             maximum: 50
-            default: 20
-          example: 10
-
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - PROPOSED
+              - ACCEPTED
+              - MEETING_REQUESTED
+              - MEETING_CONFIRMED
+              - MEETING_REJECTED
+              - DEPOSIT_REQUESTED
+              - AT_STAFF
+              - RESTITUTED
+              - REFUSED
+              - CANCELLED
+              - HANDED_OVER
+              - CLOSED
+        - name: tier
+          in: query
+          schema:
+            type: string
+            enum:
+              - ALERT
+              - POSSIBLE
       responses:
         "200":
-          description: Search completed successfully.
+          description: Page of tickets
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SearchResponse"
-              examples:
-                successWithResults:
-                  summary: Matching posts found
-                  value:
-                    data:
-                      - _id: "673a388f63bbd067cba12345"
-                        intent: "lost"
-                        category: "téléphone"
-                        title: "Téléphone perdu"
-                        description: "Objet perdu près de Bibliothèque."
-                        lat: 36.8065
-                        lng: 10.1815
-                        start: "2026-11-10T14:30:00.000Z"
-                        end: "2026-11-10T16:00:00.000Z"
-                        status: "active"
-                        user: "673a388f63bbd067cba54321"
-                        created_at: "2026-11-10T16:05:00.000Z"
-                        updated_at: "2026-11-10T16:05:00.000Z"
-                    pagination:
-                      page: 1
-                      limit: 10
-                      total: 1
-                      totalPages: 1
-                      hasNextPage: false
-                      hasPrevPage: false
-                    suggestions: []
-                noResultsWithSuggestions:
-                  summary: No posts found - suggestions provided
-                  value:
-                    data: []
-                    pagination:
-                      page: 1
-                      limit: 10
-                      total: 0
-                      totalPages: 1
-                      hasNextPage: false
-                      hasPrevPage: false
-                    suggestions:
-                      - "Essayez sans filtre de catégorie."
-                      - "Élargissez la plage de dates."
-                      - "Augmentez le rayon de recherche (actuellement 2 km)."
-
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Ticket"
+                      meta:
+                        type: object
+                        properties:
+                          page:
+                            type: integer
+                          limit:
+                            type: integer
+                          total:
+                            type: integer
+                          pages:
+                            type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "422":
-          description: Validation error on query parameters.
+          $ref: "#/components/responses/Validation"
+  /api/match/journal:
+    get:
+      tags:
+        - Matches
+      summary: Match event journal (ADMIN, PERSONNEL)
+      security:
+        - bearerAuth: []
+      description: Returns a plain array. Defaults are page 1, limit 20.
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Journal entries, newest first
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-              example:
-                error:
-                  code: "VALIDATION_ERROR"
-                  message: "One or more fields are invalid."
-                  correlation_id: null
-                  retryable: false
-                  details:
-                    limit:
-                      - code: "TOO_LARGE"
-                        params:
-                          limit: 50
-
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MatchHistory"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/match/journal/post/{postId}:
+    get:
+      tags:
+        - Matches
+      summary: Journal for a post (ADMIN, PERSONNEL)
+      security:
+        - bearerAuth: []
+      description: Returns a plain array. Defaults are page 1, limit 20.
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Journal entries, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MatchHistory"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/match/journal/ticket/{ticketId}:
+    get:
+      tags:
+        - Matches
+      summary: Journal for a ticket (ADMIN, PERSONNEL)
+      security:
+        - bearerAuth: []
+      description: Returns a plain array. Defaults are page 1, limit 20.
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Journal entries, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MatchHistory"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/match/post/{postId}:
+    get:
+      tags:
+        - Matches
+      summary: List tickets for a post
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Tickets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/match/{ticketId}:
+    get:
+      tags:
+        - Matches
+      summary: Get a ticket
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Ticket
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/match/{ticketId}/accept:
+    patch:
+      tags:
+        - Matches
+      summary: Accept a match
+      security:
+        - bearerAuth: []
+      x-keep-403: true
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Match accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/match/{ticketId}/refuse:
+    patch:
+      tags:
+        - Matches
+      summary: Refuse a match
+      security:
+        - bearerAuth: []
+      x-keep-403: true
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Match refused
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/restitution/{ticketId}/meeting/request:
+    post:
+      tags:
+        - Restitution
+      summary: Request a meeting to hand over the item
+      security:
+        - bearerAuth: []
+      x-keep-403: true
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - place
+              properties:
+                place:
+                  type: string
+                  minLength: 2
+                  maxLength: 200
+                scheduledAt:
+                  type: string
+                  format: date-time
+                notes:
+                  type: string
+                  maxLength: 1000
+      responses:
+        "200":
+          description: Meeting requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/restitution/{ticketId}/meeting/confirm:
+    patch:
+      tags:
+        - Restitution
+      summary: Confirm the requested meeting
+      security:
+        - bearerAuth: []
+      x-keep-403: true
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Meeting confirmed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/restitution/{ticketId}/meeting/reject:
+    patch:
+      tags:
+        - Restitution
+      summary: Reject the requested meeting
+      security:
+        - bearerAuth: []
+      x-keep-403: true
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notes:
+                  type: string
+                  maxLength: 1000
+      responses:
+        "200":
+          description: Meeting rejected
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/restitution/{ticketId}/deposit/request:
+    post:
+      tags:
+        - Restitution
+      summary: Ask the finder to deposit the item with staff
+      security:
+        - bearerAuth: []
+      x-keep-403: true
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                storageSpot:
+                  type: string
+                  maxLength: 100
+                notes:
+                  type: string
+                  maxLength: 1000
+      responses:
+        "200":
+          description: Deposit requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/restitution/{ticketId}/staff/receive:
+    patch:
+      tags:
+        - Restitution
+      summary: Staff confirms receipt of the item
+      security:
+        - bearerAuth: []
+      x-keep-403: true
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - storageSpot
+              properties:
+                storageSpot:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+      responses:
+        "200":
+          description: Item received
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/restitution/{ticketId}/confirm:
+    patch:
+      tags:
+        - Restitution
+      summary: Confirm the item was returned to its owner
+      security:
+        - bearerAuth: []
+      x-keep-403: true
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                returnedTo:
+                  type: string
+                  minLength: 2
+                  maxLength: 200
+                idChecked:
+                  type: boolean
+                notes:
+                  type: string
+                  maxLength: 1000
+      responses:
+        "200":
+          description: Restitution confirmed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/notifications:
+    get:
+      tags:
+        - Notifications
+      summary: List my notifications
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                properties:
+                  success:
+                    type: boolean
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/notifications/unread-count:
+    get:
+      tags:
+        - Notifications
+      summary: Count unread notifications
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  unreadCount:
+                    type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/notifications/read-all:
+    patch:
+      tags:
+        - Notifications
+      summary: Mark all notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  modifiedCount:
+                    type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/notifications/{id}/read:
+    patch:
+      tags:
+        - Notifications
+      summary: Mark one notification as read
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  notification:
+                    $ref: "#/components/schemas/Notification"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
-    Post:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: TOKEN_INVALID
+            message:
+              type: string
+            correlation_id:
+              type: string
+              nullable: true
+            retryable:
+              type: boolean
+            details:
+              type: object
+              additionalProperties: true
+          required:
+            - code
+            - message
+            - retryable
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+    User:
       type: object
       properties:
         _id:
           type: string
-        intent:
+          example: 665f1c2e8a1b2c3d4e5f6a7b
+        firstName:
           type: string
-          enum: [lost, found]
-        category:
+        lastName:
           type: string
-        zone:
+        email:
+          type: string
+          format: email
+        phone:
           type: string
           nullable: true
-          example: "Food Court"
-        title:
+        role:
           type: string
-        description:
-          type: string
-        lat:
-          type: number
-          nullable: true
-        lng:
-          type: number
-          nullable: true
-        distance_km:
-          type: number
-          description: Included when lat/lng query is supplied.
-        start:
-          type: string
-          format: date-time
-          nullable: true
-        end:
-          type: string
-          format: date-time
-          nullable: true
+          enum:
+            - admin
+            - personnel
+            - membre
         status:
           type: string
-          enum: [active, resolved, expired]
-        user:
-          type: string
-        created_at:
+          enum:
+            - active
+            - pending
+            - suspended
+            - deleted
+        bannedAt:
           type: string
           format: date-time
-        updated_at:
+          nullable: true
+        bannedBy:
+          type: string
+          nullable: true
+        banReason:
+          type: string
+          nullable: true
+        passwordChangedAt:
           type: string
           format: date-time
-
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     Pagination:
       type: object
+      properties:
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+    PageMeta:
+      type: object
+      description: Output of paginationMeta()
       properties:
         page:
           type: integer
@@ -461,39 +2738,519 @@ components:
           type: boolean
         hasPrevPage:
           type: boolean
-
-    SearchResponse:
+    TicketPostRef:
       type: object
-      required:
-        - data
-        - pagination
-        - suggestions
+      description: Populated post inside a ticket (or just the id on some endpoints)
       properties:
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/Post"
-        pagination:
-          $ref: "#/components/schemas/Pagination"
-        suggestions:
+        _id:
+          type: string
+        intent:
+          type: string
+          enum:
+            - lost
+            - found
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+            - active
+            - matched
+            - closed
+        activeMatch:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+    SearchPost:
+      type: object
+      description: Post as returned by search (lean document, populated refs)
+      additionalProperties: true
+      properties:
+        _id:
+          type: string
+        referenceCode:
+          type: string
+        intent:
+          type: string
+          enum:
+            - lost
+            - found
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: object
+          properties:
+            _id:
+              type: string
+            name:
+              type: string
+            description:
+              type: string
+        place:
+          type: object
+          properties:
+            _id:
+              type: string
+            name:
+              type: string
+            zone:
+              type: string
+            lat:
+              type: number
+              nullable: true
+            lng:
+              type: number
+              nullable: true
+        color:
+          type: string
+        brand:
+          type: string
+        photos:
           type: array
           items:
             type: string
-
-    ErrorResponse:
+        start:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+          enum:
+            - active
+            - matched
+            - closed
+        distance_km:
+          type: number
+          nullable: true
+          description: Only when lat and lng are sent
+        createdAt:
+          type: string
+          format: date-time
+    Post:
       type: object
       properties:
-        error:
+        _id:
+          type: string
+        referenceCode:
+          type: string
+          example: LF-1A2B3C4D
+        intent:
+          type: string
+          enum:
+            - lost
+            - found
+        title:
+          type: string
+        description:
+          type: string
+        category:
           type: object
           properties:
-            code:
+            _id:
               type: string
-            message:
+            name:
               type: string
-            correlation_id:
+            icon:
               type: string
-              nullable: true
-            retryable:
+        place:
+          type: object
+          properties:
+            _id:
+              type: string
+            name:
+              type: string
+            zone:
+              type: string
+            lat:
+              type: number
+            lng:
+              type: number
+        placeDetails:
+          type: string
+        color:
+          type: string
+        brand:
+          type: string
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+        secret_detail:
+          type: string
+          description: Only returned to staff
+        start:
+          type: string
+          format: date-time
+          nullable: true
+        end:
+          type: string
+          format: date-time
+          nullable: true
+        createdBy:
+          type: string
+        contact:
+          type: object
+          properties:
+            name:
+              type: string
+            phone:
+              type: string
+        status:
+          type: string
+          enum:
+            - active
+            - matched
+            - closed
+        closeReason:
+          type: string
+          enum:
+            - resolved
+            - expired
+            - deleted_by_user
+            - match_refused
+            - moderation
+        closedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        activeMatch:
+          type: string
+          nullable: true
+        isHidden:
+          type: boolean
+        isDeleted:
+          type: boolean
+        deletedAt:
+          type: string
+          format: date-time
+        custody:
+          type: object
+          properties:
+            state:
+              type: string
+              enum:
+                - with_finder
+                - deposit_required
+                - office_pending
+                - at_office
+                - returned
+            depositDeadline:
+              type: string
+              format: date-time
+            isOverdue:
               type: boolean
-            details:
-              type: object
+            depositedAt:
+              type: string
+              format: date-time
+            receivedBy:
+              type: string
+            receivedAt:
+              type: string
+              format: date-time
+            storageSpot:
+              type: string
+        restitution:
+          type: object
+          properties:
+            returnedTo:
+              type: string
+            idChecked:
+              type: boolean
+            notes:
+              type: string
+            handledBy:
+              type: string
+            date:
+              type: string
+              format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PostPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Post"
+        meta:
+          $ref: "#/components/schemas/PageMeta"
+    Report:
+      type: object
+      properties:
+        _id:
+          type: string
+        post:
+          type: string
+        reporter:
+          type: string
+        reason:
+          type: string
+          enum:
+            - fake
+            - inappropriate
+            - duplicate
+            - incorrect_info
+            - personal_info
+            - other
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+            - open
+            - in_review
+            - resolved
+            - dismissed
+        handledBy:
+          type: string
+          nullable: true
+        handledAt:
+          type: string
+          format: date-time
+          nullable: true
+        resolutionNote:
+          type: string
+        actionTaken:
+          type: string
+          enum:
+            - none
+            - hide_post
+            - delete_post
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Ticket:
+      type: object
+      description: A proposed match between a lost post and a found post
+      properties:
+        _id:
+          type: string
+        lostId:
+          oneOf:
+            - type: string
+            - $ref: "#/components/schemas/TicketPostRef"
+        foundId:
+          oneOf:
+            - type: string
+            - $ref: "#/components/schemas/TicketPostRef"
+        scores:
+          type: object
+          properties:
+            semantic:
+              type: number
+            visual:
+              type: number
+            spatial:
+              type: number
+            temporal:
+              type: number
+            total:
+              type: number
+        tier:
+          type: string
+          enum:
+            - ALERT
+            - POSSIBLE
+        reasons:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum:
+            - PROPOSED
+            - ACCEPTED
+            - MEETING_REQUESTED
+            - MEETING_CONFIRMED
+            - MEETING_REJECTED
+            - DEPOSIT_REQUESTED
+            - AT_STAFF
+            - RESTITUTED
+            - REFUSED
+            - CANCELLED
+            - HANDED_OVER
+            - CLOSED
+        meeting:
+          type: object
+          properties:
+            place:
+              type: string
+            scheduledAt:
+              type: string
+              format: date-time
+            notes:
+              type: string
+            requestedBy:
+              type: string
+            confirmedBy:
+              type: string
+            confirmedAt:
+              type: string
+              format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    MatchHistory:
+      type: object
+      properties:
+        _id:
+          type: string
+        ticket:
+          type: string
+        lostPost:
+          type: string
+        foundPost:
+          type: string
+        actor:
+          type: object
+          nullable: true
+          description: Null for system events
+          properties:
+            _id:
+              type: string
+            firstName:
+              type: string
+            lastName:
+              type: string
+            role:
+              type: string
+        actorRole:
+          type: string
+          description: User role, or SYSTEM
+          example: SYSTEM
+        eventType:
+          type: string
+          enum:
+            - MATCH_CREATED
+            - PROPOSAL_SENT
+            - ACCEPTED
+            - REFUSED
+            - CANCELLED
+            - MEETING_REQUESTED
+            - MEETING_CONFIRMED
+            - MEETING_REJECTED
+            - DEPOSIT_REQUESTED
+            - RECEIVED_BY_STAFF
+            - RESTITUTED
+            - FEEDBACK
+            - STATUS_CHANGED
+            - OBJECT_RECOVERED
+        fromStatus:
+          type: string
+          nullable: true
+        toStatus:
+          type: string
+          nullable: true
+        details:
+          type: object
+          nullable: true
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+    Notification:
+      type: object
+      properties:
+        _id:
+          type: string
+        recipient:
+          type: string
+        type:
+          type: string
+          enum:
+            - MATCH_FOUND
+            - MATCH_ACCEPTED
+            - MATCH_REFUSED
+            - MEETING_REQUESTED
+            - MEETING_CONFIRMED
+            - MEETING_REJECTED
+            - DEPOSIT_REQUESTED
+            - RECEIVED_BY_STAFF
+            - RESTITUTED
+        title:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        isRead:
+          type: boolean
+        readAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+  responses:
+    Validation:
+      description: Validation failed. details maps each field to [{ code, params }]
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: VALIDATION_ERROR
+                  message:
+                    type: string
+                  retryable:
+                    type: boolean
+                  details:
+                    type: object
+                    example:
+                      title:
+                        - code: TOO_SHORT
+                          params:
+                            limit: 3
+                    additionalProperties: true
+    BadRequest:
+      description: Business rule violated (400)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Missing, invalid, expired or revoked token, or account pending/suspended
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Role not allowed, or action forbidden
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: Conflict with the current state
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"

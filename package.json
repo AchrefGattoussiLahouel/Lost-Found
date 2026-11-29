@@ -16,7 +16,9 @@
     "test:matching:consumer": "node scripts/test-matching-consumer.js",
     "test:matching:publisher": "node scripts/test-matching-publisher.js",
     "test:matching:flow": "node scripts/test-matching-flow.js",
-    "test:matching:direct": "node scripts/test-matching-direct.js"
+    "test:matching:direct": "node scripts/test-matching-direct.js",
+    "docs:export": "node scripts/export-openapi.js",
+    "docs": "nodemon docs/swagger/serve.js"
   },
   "repository": {
     "type": "git",
@@ -46,6 +48,7 @@
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "yaml": "^2.9.1"
   }
 }
