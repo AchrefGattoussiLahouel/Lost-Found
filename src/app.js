@@ -1,13 +1,12 @@
 import express from "express";
 import swaggerUi from "swagger-ui-express";
-import spec from "./docs/index.js";
+import spec from "../docs/swagger/index.js";
 import errorHandler from "./middlewares/errorHandler.js";
 import authRoutes from "./routes/auth.routes.js";
 import postRoutes from "./routes/post.routes.js";
 import matchRoutes from "./routes/match.routes.js";
 import restitutionRoutes from "./routes/restitution.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
-
 
 import reportRoutes from "./routes/report.routes.js";
 import moderationRoutes from "./routes/moderation.routes.js";

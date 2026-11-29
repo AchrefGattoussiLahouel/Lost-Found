@@ -1,5 +1,5 @@
 import { body, res, ref, secured, errors, query, pathId, pageParams } from "../helpers.js";
-import { TICKET_STATUS, TICKET_TIER } from "../../constants/tickets.js";
+import { TICKET_STATUS, TICKET_TIER } from "../../../src/constants/tickets.js";
 
 const list = (description) =>
   res(description, {

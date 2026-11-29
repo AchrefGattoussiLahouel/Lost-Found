@@ -1,5 +1,5 @@
 import { body, res, ref, secured, query } from "../helpers.js";
-import { INTENTS, POST_STATUS } from "../../constants/post.js";
+import { INTENTS, POST_STATUS } from "../../../src/constants/post.js";
 
 const intent = { type: "string", enum: Object.values(INTENTS) };
 

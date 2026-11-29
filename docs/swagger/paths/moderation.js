@@ -1,5 +1,5 @@
 import { body, res, ref, secured, errors, pathId } from "../helpers.js";
-import { POST_STATUS } from "../../constants/post.js";
+import { POST_STATUS } from "../../../src/constants/post.js";
 
 const postOp = (summary, description) => ({
   tags: ["Moderation"],

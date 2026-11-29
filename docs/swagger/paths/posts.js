@@ -1,5 +1,5 @@
 import { body, res, ref, secured, errors, query, pathId, pageParams } from "../helpers.js";
-import { INTENTS, POST_STATUS } from "../../constants/post.js";
+import { INTENTS, POST_STATUS } from "../../../src/constants/post.js";
 
 const objectId = { type: "string", pattern: "^[0-9a-fA-F]{24}$" };
 
