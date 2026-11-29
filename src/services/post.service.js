@@ -6,13 +6,16 @@ import Errors from "../errors/index.js";
 import events from "../utils/events.js";
 import {
   INTENTS,
+  POST_STATUS,
+  CLOSE_REASONS,
   CUSTODY_STATE,
   RETENTION_DAYS,
   POST_STATUS,
   EVENTS,
   DEPOSIT_WINDOW_MINUTES,
 } from "../constants/post.js";
-import { isStaff, canView, present ,isOwner} from "../rules/post.rules.js";
+import { isStaff, canView, present, isOwner } from "../rules/post.rules.js";
+import { publishPostCreated } from "../queue/matching.publisher.js";
 import { getSkip, paginationMeta } from "../utils/pagination.js";
 
 const MINUTE = 60 * 1000;
@@ -56,13 +59,12 @@ const create = async (data, actor) => {
   };
 
   if (staff) {
-    doc.user = data.user ?? null;
-    if (!doc.user) {
+    const ownerId = data.createdBy;
+    doc.createdBy = ownerId ?? actor._id;
+    if (!ownerId) {
       if (!data.contact) throw new Errors.ContactRequiredError();
       doc.contact = data.contact;
     }
-  } else {
-    doc.user = actor._id;
   }
 
   if (data.intent === INTENTS.FOUND) {
@@ -83,6 +85,11 @@ const create = async (data, actor) => {
   }
 
   const created = await Post.create(doc);
+
+  if (created.intent === INTENTS.LOST || created.intent === INTENTS.FOUND) {
+    await publishPostCreated(created);
+  }
+
   return getById(created._id, actor);
 };
 // search for a post by its id for the owner or the staff
@@ -96,9 +103,26 @@ const getById = async (id, actor) => {
   return present(actor, post);
 };
 
+// Internal lookup for the matching worker.
+const findById = async (id) => {
+  const post = await populate(Post.findById(id));
+  if (!post) throw new Errors.PostNotFoundError();
+  return post;
+};
+
+// Search for active posts with the opposite intent.
+const findByIntent = async (intent) =>
+  populate(
+    Post.find({
+      intent,
+      status: POST_STATUS.ACTIVE,
+      isHidden: false,
+    }),
+  );
+
 // List post created by or for the actor either the staff or the owner of the post
 const mine = async (actor, { page = 1, limit = 10, intent, status } = {}) => {
-  const filter = { $or: [{ user: actor._id }, { createdBy: actor._id }] };
+  const filter = { createdBy: actor._id };
   if (intent) filter.intent = intent;
   if (status) filter.status = status;
 
@@ -244,7 +268,6 @@ const deleteById = async (actor, id) => {
   await post.save();
 };
 
-
 //Deposit a found post to the office
 const declareDeposit = async (id, actor) => {
   const post = await Post.findById(id);
@@ -252,16 +275,27 @@ const declareDeposit = async (id, actor) => {
   if (!isOwner(actor, post)) throw new Errors.NotOwnerError();
   if (post.intent !== INTENTS.FOUND) throw new Errors.NotAFoundObjectError();
   if (post.status === POST_STATUS.CLOSED || post.isHidden) {
-    throw new Errors.PostNotEditableError(post.isHidden ? "hidden" : "closed", post.closeReason);
+    throw new Errors.PostNotEditableError(
+      post.isHidden ? "hidden" : "closed",
+      post.closeReason,
+    );
   }
-  if (![CUSTODY_STATE.WITH_FINDER, CUSTODY_STATE.DEPOSIT_REQUIRED].includes(post.custody?.state)) {
+  if (
+    ![CUSTODY_STATE.WITH_FINDER, CUSTODY_STATE.DEPOSIT_REQUIRED].includes(
+      post.custody?.state,
+    )
+  ) {
     throw new Errors.InvalidCustodyStateError(post.custody?.state);
   }
 
   // Condition sur l'état lu : si un job ou le staff a changé l'état entre-temps, on refuse
   const updated = await Post.findOneAndUpdate(
     { _id: id, "custody.state": post.custody.state },
-    { "custody.state": CUSTODY_STATE.OFFICE_PENDING, "custody.depositedAt": new Date(), "custody.isOverdue": false },
+    {
+      "custody.state": CUSTODY_STATE.OFFICE_PENDING,
+      "custody.depositedAt": new Date(),
+      "custody.isOverdue": false,
+    },
     { new: true },
   );
   if (!updated) throw new Errors.InvalidCustodyStateError("concurrent_change");
@@ -275,8 +309,15 @@ const receiveAtOffice = async (id, { storageSpot }, staff) => {
   if (!isStaff(staff)) throw new Errors.AuthorizationError();
   if (!post) throw new Errors.PostNotFoundError();
   if (post.intent !== INTENTS.FOUND) throw new Errors.NotAFoundObjectError();
-  if (post.status === POST_STATUS.CLOSED) throw new Errors.PostNotEditableError("closed", post.closeReason);
-  if (![CUSTODY_STATE.WITH_FINDER, CUSTODY_STATE.DEPOSIT_REQUIRED, CUSTODY_STATE.OFFICE_PENDING].includes(post.custody?.state)) {
+  if (post.status === POST_STATUS.CLOSED)
+    throw new Errors.PostNotEditableError("closed", post.closeReason);
+  if (
+    ![
+      CUSTODY_STATE.WITH_FINDER,
+      CUSTODY_STATE.DEPOSIT_REQUIRED,
+      CUSTODY_STATE.OFFICE_PENDING,
+    ].includes(post.custody?.state)
+  ) {
     throw new Errors.InvalidCustodyStateError(post.custody?.state);
   }
 
@@ -293,18 +334,61 @@ const receiveAtOffice = async (id, { storageSpot }, staff) => {
   );
   if (!updated) throw new Errors.InvalidCustodyStateError("concurrent_change");
 
-  events.emit(EVENTS.RECEIVED_AT_OFFICE, { postId: updated._id, userId: updated.user });
+  events.emit(EVENTS.RECEIVED_AT_OFFICE, {
+    postId: updated._id,
+    userId: updated.user,
+  });
   return getById(id, staff);
 };
 
+const KEPT_CUSTODY_STATES = [
+  CUSTODY_STATE.AT_OFFICE,
+  CUSTODY_STATE.OFFICE_PENDING,
+  CUSTODY_STATE.RETURNED,
+];
+const closeAllByOwner = async (userId) => {
+  const now = new Date();
 
+  const toRemove = {
+    user: userId,
+    isDeleted: { $ne: true },
+    $or: [
+      { intent: INTENTS.LOST },
+      {
+        intent: INTENTS.FOUND,
+        "custody.state": { $nin: KEPT_CUSTODY_STATES },
+      },
+    ],
+  };
 
+  await Post.updateMany(
+    { ...toRemove, status: { $ne: POST_STATUS.CLOSED } },
+    {
+      $set: {
+        status: POST_STATUS.CLOSED,
+        closeReason: CLOSE_REASONS.DELETED_BY_USER,
+        closedAt: now,
+      },
+    },
+  );
 
+  const { modifiedCount } = await Post.updateMany(toRemove, {
+    $set: {
+      isHidden: true,
+      isDeleted: true,
+      deletedAt: now,
+      deletedBy: userId,
+    },
+  });
 
-
+  return { deleted: modifiedCount };
+};
 
 export default {
   create,
+  listAll,
+  findById,
+  findByIntent,
   getById,
   mine,
   listAll,
@@ -313,4 +397,5 @@ export default {
   deleteById,
   declareDeposit,
   receiveAtOffice,
+  closeAllByOwner,
 };

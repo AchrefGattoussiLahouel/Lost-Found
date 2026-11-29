@@ -10,7 +10,8 @@ export const TRANSITIONS = {
 export const isStaff = (user) =>
   [USER_ROLES.PERSONNEL, USER_ROLES.ADMIN].includes(user.role);
 
-export const isOwner = (user, d) => d.user?.toString() === user._id.toString();
+export const isOwner = (user, d) =>
+  d.createdBy.toString() === user._id.toString();
 
 // Who can view a post?
 export const canView = (user, d) => isStaff(user) || isOwner(user, d);
