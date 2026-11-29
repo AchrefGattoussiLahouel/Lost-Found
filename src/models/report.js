@@ -57,6 +57,8 @@ reportSchema.index({ declaration: 1, reporter: 1 }, { unique: true });
 reportSchema.index({ status: 1, createdAt: -1 });
 // Count pending reports of a declaration
 reportSchema.index({ declaration: 1, status: 1 });
+// Statistics: period filter
+reportSchema.index({ createdAt: -1 });
 // "My reports" list
 reportSchema.index({ reporter: 1, createdAt: -1 });
 

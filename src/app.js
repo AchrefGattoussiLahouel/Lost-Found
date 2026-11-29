@@ -12,6 +12,7 @@ import notificationRoutes from "./routes/notification.routes.js";
 import reportRoutes from "./routes/report.routes.js";
 import moderationRoutes from "./routes/moderation.routes.js";
 import searchRoutes from "./routes/search.routes.js";
+import statisticsRoutes from "./routes/statistics.routes.js";
 
 import userRoutes from "./routes/user.routes.js";
 const app = express();
@@ -33,6 +34,7 @@ app.use("/api/report", reportRoutes);
 app.use("/api/moderation", moderationRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/posts/search", searchRoutes);
+app.use("/api/statistics", statisticsRoutes);
 
 if (process.env.NODE_ENV !== "production") {
   app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(spec));
