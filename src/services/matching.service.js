@@ -39,17 +39,13 @@ export class MatchingService {
   async prepare(post) {
     await this.initEmbeddings();
 
-    post.location = {
-      coordinates: [post.lng ?? 0, post.lat ?? 0],
-    };
-
     if (!post.textEmbedding) {
       post.textEmbedding = await this.embedder.embedText(
         this.embedder.buildPostText(post),
       );
     }
 
-    const image = post.imagePath ?? post.photos?.[0];
+    const image = post.photos[0];
     if (!post.imageEmbedding && image) {
       post.imageEmbedding = await this.embedder.embedImage(image);
     }
@@ -57,16 +53,20 @@ export class MatchingService {
     return post;
   }
 
-  async findMatches(lostId) {
-    const lost = await this.posts.findById(lostId);
-    await this.prepare(lost);
+  async findMatches(postId) {
+    const post = await this.posts.findById(postId);
 
-    const candidates = await this.posts.findByIntent("found");
+    await this.prepare(post);
+
+    const candidateIntent = post.intent === "lost" ? "found" : "lost";
+    const candidates = await this.posts.findByIntent(candidateIntent);
     const matches = [];
 
-    for (const found of candidates) {
-      if (this.isSameOwner(lost, found)) continue;
+    for (const candidate of candidates) {
+      if (this.isSameOwner(post, candidate)) continue;
 
+      const lost = post.intent === "lost" ? post : candidate;
+      const found = post.intent === "found" ? post : candidate;
       const match = await this.evaluate(lost, found);
       if (match) matches.push(match);
     }
@@ -75,19 +75,11 @@ export class MatchingService {
   }
 
   isSameOwner(lost, found) {
-    const ownerId = (post) => {
-      const owner = post.user ?? post.createdBy;
-      return owner?._id?.toString() ?? owner?.toString() ?? null;
-    };
-
-    const lostOwnerId = ownerId(lost);
-    const foundOwnerId = ownerId(found);
-
-    return Boolean(lostOwnerId && foundOwnerId && lostOwnerId === foundOwnerId);
+    return lost.createdBy.toString() === found.createdBy.toString();
   }
 
   async evaluate(lost, found) {
-    await this.prepare(found);
+    await Promise.all([this.prepare(lost), this.prepare(found)]);
 
     if (!this.criteria.isSatisfied(lost, found)) return null;
 

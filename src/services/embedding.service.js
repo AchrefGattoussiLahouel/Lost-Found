@@ -33,11 +33,15 @@ export class EmbeddingService {
   }
 
   buildPostText(post) {
-    return `${post.category}. ${post.title}. ${post.description || ""}`.trim();
+    const category = post.category?.name ?? "";
+    return [category, post.title, post.description].filter(Boolean).join(" ");
   }
 
   async embedText(text) {
-    const out = await this.textPipe(text, { pooling: "mean", normalize: true });
+    const out = await this.textPipe(text, {
+      pooling: "mean",
+      normalize: true,
+    });
     return Array.from(out.data);
   }
 

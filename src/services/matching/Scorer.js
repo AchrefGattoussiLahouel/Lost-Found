@@ -26,24 +26,40 @@ export class Scorer {
   }
 
   calculate(scores) {
-    const { weights } = this.cfg;
+    const weights = { ...this.cfg.weights };
 
-    return (
+    if (scores.visual === null) {
+      const redistributable = weights.visual;
+      weights.visual = 0;
+
+      const textWeights = weights.semantic + weights.spatial + weights.temporal;
+      weights.semantic += redistributable * (weights.semantic / textWeights);
+      weights.spatial += redistributable * (weights.spatial / textWeights);
+      weights.temporal += redistributable * (weights.temporal / textWeights);
+    }
+
+    const totalWeight =
+      weights.semantic +
+      (scores.visual === null ? 0 : weights.visual) +
+      weights.spatial +
+      weights.temporal;
+
+    const weightedTotal =
       scores.semantic * weights.semantic +
-      scores.visual * weights.visual +
+      (scores.visual === null ? 0 : scores.visual * weights.visual) +
       scores.spatial * weights.spatial +
-      scores.temporal * weights.temporal
-    );
+      scores.temporal * weights.temporal;
+
+    return clamp(weightedTotal / totalWeight);
   }
 
   scorePair(lost, found) {
-    const [lngL, latL] = lost.location.coordinates;
-    const [lngF, latF] = found.location.coordinates;
-
     const scores = {
       semantic: this.semanticScore(lost, found),
       visual: this.visualScore(lost, found),
-      spatial: this.spatialScore(haversineMeters(latL, lngL, latF, lngF)),
+      spatial: this.spatialScore(
+        haversineMeters(lost.lat, lost.lng, found.lat, found.lng),
+      ),
       temporal: this.temporalScore(gapHours(lost, found)),
     };
 
