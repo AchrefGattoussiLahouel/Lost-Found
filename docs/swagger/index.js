@@ -7,12 +7,18 @@ import moderation from "./paths/moderation.js";
 import search from "./paths/search.js";
 import matches from "./paths/matches.js";
 import notifications from "./paths/notifications.js";
-
+import statistics from "./paths/statistics.js";
 const paths = {
-  ...auth, ...users, ...posts, ...reports,
-  ...moderation, ...search, ...matches, ...notifications,
+  ...auth,
+  ...users,
+  ...posts,
+  ...reports,
+  ...moderation,
+  ...search,
+  ...matches,
+  ...notifications,
+  ...statistics,
 };
-
 const METHODS = ["get", "post", "put", "patch", "delete"];
 
 for (const item of Object.values(paths)) {
@@ -43,8 +49,14 @@ export default {
   },
   servers: [{ url: "/" }],
   tags: [
-    { name: "Auth", description: "Registration, login, email verification, password reset" },
-    { name: "Users", description: "Account management, personnel and moderation" },
+    {
+      name: "Auth",
+      description: "Registration, login, email verification, password reset",
+    },
+    {
+      name: "Users",
+      description: "Account management, personnel and moderation",
+    },
     { name: "Posts", description: "Lost and found declarations" },
     { name: "Search", description: "Search, autocomplete, itinerary" },
     { name: "Matches", description: "Automatic match tickets" },
@@ -52,6 +64,7 @@ export default {
     { name: "Reports", description: "Post reports and their processing" },
     { name: "Moderation", description: "Admin actions on posts and users" },
     { name: "Notifications", description: "In-app notifications" },
+    { name: "Statistics", description: "Dashboards and analytics (admin and staff)" },
   ],
   paths,
   components,
