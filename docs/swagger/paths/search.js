@@ -94,7 +94,7 @@ const itineraryResult = res("Matching posts", {
 });
 
 export default {
-  "/api/posts/search": {
+  "/api/v1/posts/search": {
     get: {
       tags: ["Search"],
       summary: "Search posts",
@@ -130,7 +130,7 @@ export default {
     },
   },
 
-  "/api/posts/search/autocomplete": {
+  "/api/v1/posts/search/autocomplete": {
     get: {
       tags: ["Search"],
       summary: "Autocomplete post titles",
@@ -144,7 +144,7 @@ export default {
     },
   },
 
-  "/api/posts/search/itinerary": {
+  "/api/v1/posts/search/itinerary": {
     post: {
       tags: ["Search"],
       summary: "Find found posts along an itinerary",

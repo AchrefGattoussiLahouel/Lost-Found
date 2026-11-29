@@ -55,7 +55,7 @@ const postResult = (description) =>
   });
 
 export default {
-  "/api/post": {
+  "/api/v1/post": {
     post: {
       tags: ["Posts"],
       summary: "Create a lost or found post",
@@ -90,7 +90,7 @@ export default {
     },
   },
 
-  "/api/post/mine": {
+  "/api/v1/post/mine": {
     get: {
       tags: ["Posts"],
       summary: "List my posts",
@@ -105,7 +105,7 @@ export default {
     },
   },
 
-  "/api/post/all": {
+  "/api/v1/post/all": {
     get: {
       tags: ["Posts"],
       summary: "List all posts (ADMIN, PERSONNEL)",
@@ -121,7 +121,7 @@ export default {
     },
   },
 
-  "/api/post/trash": {
+  "/api/v1/post/trash": {
     get: {
       tags: ["Posts"],
       summary: "List my deleted posts",
@@ -144,7 +144,7 @@ export default {
     },
   },
 
-  "/api/post/{id}": {
+  "/api/v1/post/{id}": {
     get: {
       tags: ["Posts"],
       summary: "Get a post",
@@ -185,7 +185,7 @@ export default {
       },
     },
   },
-  "/api/post/{id}/deposit": {
+  "/api/v1/post/{id}/deposit": {
     post: {
       tags: ["Posts"],
       summary: "Declare that I deposited a found item at the office",
@@ -202,7 +202,7 @@ export default {
       },
     },
   },
-  "/api/post/{id}/receive": {
+  "/api/v1/post/{id}/receive": {
     post: {
       tags: ["Posts"],
       summary:

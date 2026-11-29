@@ -9,7 +9,7 @@ const userResult = (description) =>
   });
 
 export default {
-  "/api/users/me/password": {
+  "/api/v1/users/me/password": {
     patch: {
       tags: ["Users"],
       summary: "Change my password",
@@ -34,7 +34,7 @@ export default {
     },
   },
 
-  "/api/users/me": {
+  "/api/v1/users/me": {
     delete: {
       tags: ["Users"],
       summary: "Delete my account",
@@ -48,7 +48,7 @@ export default {
     },
   },
 
-  "/api/users/personnel": {
+  "/api/v1/users/personnel": {
     get: {
       tags: ["Users"],
       summary: "List active personnel (ADMIN)",
@@ -98,7 +98,7 @@ export default {
     },
   },
 
-  "/api/users/personnel/{id}": {
+  "/api/v1/users/personnel/{id}": {
     patch: {
       tags: ["Users"],
       summary: "Update a personnel account (ADMIN)",
@@ -133,7 +133,7 @@ export default {
     },
   },
 
-  "/api/users/{id}/ban": {
+  "/api/v1/users/{id}/ban": {
     patch: {
       tags: ["Users"],
       summary: "Suspend a user (ADMIN, PERSONNEL)",
@@ -159,7 +159,7 @@ export default {
     },
   },
 
-  "/api/users/{id}/unban": {
+  "/api/v1/users/{id}/unban": {
     patch: {
       tags: ["Users"],
       summary: "Restore a suspended user (ADMIN, PERSONNEL)",

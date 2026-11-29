@@ -20,7 +20,7 @@ const pagedReports = (description) =>
   });
 
 export default {
-  "/api/report": {
+  "/api/v1/report": {
     post: {
       tags: ["Reports"],
       summary: "Report a post",
@@ -55,7 +55,7 @@ export default {
     },
   },
 
-  "/api/report/mine": {
+  "/api/v1/report/mine": {
     get: {
       tags: ["Reports"],
       summary: "List my reports",
@@ -65,7 +65,7 @@ export default {
     },
   },
 
-  "/api/report/{id}": {
+  "/api/v1/report/{id}": {
     get: {
       tags: ["Reports"],
       summary: "Get a report (ADMIN)",

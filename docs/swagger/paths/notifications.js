@@ -1,7 +1,7 @@
 import { res, ref, secured, errors, pathId, pageParams } from "../helpers.js";
 
 export default {
-  "/api/notifications": {
+  "/api/v1/notifications": {
     get: {
       tags: ["Notifications"],
       summary: "List my notifications",
@@ -17,7 +17,7 @@ export default {
     },
   },
 
-  "/api/notifications/unread-count": {
+  "/api/v1/notifications/unread-count": {
     get: {
       tags: ["Notifications"],
       summary: "Count unread notifications",
@@ -31,7 +31,7 @@ export default {
     },
   },
 
-  "/api/notifications/read-all": {
+  "/api/v1/notifications/read-all": {
     patch: {
       tags: ["Notifications"],
       summary: "Mark all notifications as read",
@@ -49,7 +49,7 @@ export default {
     },
   },
 
-  "/api/notifications/{id}/read": {
+  "/api/v1/notifications/{id}/read": {
     patch: {
       tags: ["Notifications"],
       summary: "Mark one notification as read",

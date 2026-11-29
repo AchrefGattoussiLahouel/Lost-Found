@@ -27,7 +27,7 @@ tags:
   - name: Statistics
     description: Dashboards and analytics (admin and staff)
 paths:
-  /api/auth/register:
+  /api/v1/auth/register:
     post:
       tags:
         - Auth
@@ -85,7 +85,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/auth/login:
+  /api/v1/auth/login:
     post:
       tags:
         - Auth
@@ -128,7 +128,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/auth/me:
+  /api/v1/auth/me:
     get:
       tags:
         - Auth
@@ -150,7 +150,7 @@ paths:
                         $ref: "#/components/schemas/User"
         "401":
           $ref: "#/components/responses/Unauthorized"
-  /api/auth/logout:
+  /api/v1/auth/logout:
     post:
       tags:
         - Auth
@@ -167,7 +167,7 @@ paths:
                 $ref: "#/components/schemas/Message"
         "401":
           $ref: "#/components/responses/Unauthorized"
-  /api/auth/verify-email:
+  /api/v1/auth/verify-email:
     post:
       tags:
         - Auth
@@ -200,7 +200,7 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/auth/resend-verification:
+  /api/v1/auth/resend-verification:
     post:
       tags:
         - Auth
@@ -228,7 +228,7 @@ paths:
                 $ref: "#/components/schemas/Message"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/auth/forgot-password:
+  /api/v1/auth/forgot-password:
     post:
       tags:
         - Auth
@@ -256,7 +256,7 @@ paths:
                 $ref: "#/components/schemas/Message"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/auth/reset-password:
+  /api/v1/auth/reset-password:
     post:
       tags:
         - Auth
@@ -294,7 +294,7 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/users/me/password:
+  /api/v1/users/me/password:
     patch:
       tags:
         - Users
@@ -329,7 +329,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/users/me:
+  /api/v1/users/me:
     delete:
       tags:
         - Users
@@ -348,7 +348,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
-  /api/users/personnel:
+  /api/v1/users/personnel:
     get:
       tags:
         - Users
@@ -445,7 +445,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/users/personnel/{id}:
+  /api/v1/users/personnel/{id}:
     patch:
       tags:
         - Users
@@ -537,7 +537,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/users/{id}/ban:
+  /api/v1/users/{id}/ban:
     patch:
       tags:
         - Users
@@ -586,7 +586,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/users/{id}/unban:
+  /api/v1/users/{id}/unban:
     patch:
       tags:
         - Users
@@ -624,7 +624,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/post:
+  /api/v1/post:
     post:
       tags:
         - Posts
@@ -723,7 +723,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/post/mine:
+  /api/v1/post/mine:
     get:
       tags:
         - Posts
@@ -771,7 +771,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/post/all:
+  /api/v1/post/all:
     get:
       tags:
         - Posts
@@ -821,7 +821,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/post/trash:
+  /api/v1/post/trash:
     get:
       tags:
         - Posts
@@ -876,7 +876,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/post/{id}:
+  /api/v1/post/{id}:
     get:
       tags:
         - Posts
@@ -1015,7 +1015,93 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/report:
+  /api/v1/post/{id}/deposit:
+    post:
+      tags:
+        - Posts
+      summary: Declare that I deposited a found item at the office
+      description: "Only the owner of a FOUND post. Custody must be WITH_FINDER or DEPOSIT_REQUIRED; it becomes OFFICE_PENDING until the staff confirms reception. Returns 409 if the post is already deposited, closed, not a found item, or linked to a match (use the restitution endpoint instead: `managed_by_ticket`)."
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      responses:
+        "200":
+          description: Deposit recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Post"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/v1/post/{id}/receive:
+    post:
+      tags:
+        - Posts
+      summary: Confirm reception of a found item at the office (ADMIN, PERSONNEL)
+      description: Staff only. Custody must be WITH_FINDER, DEPOSIT_REQUIRED or OFFICE_PENDING; it becomes AT_OFFICE and the storage spot is recorded. Returns 409 if the post is closed, not a found item, or linked to a match.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-fA-F]{24}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - storageSpot
+              properties:
+                storageSpot:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  description: Where the item is stored, e.g. Shelf 3
+      responses:
+        "200":
+          description: Object received at the office
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/Post"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/v1/report:
     post:
       tags:
         - Reports
@@ -1145,7 +1231,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/report/mine:
+  /api/v1/report/mine:
     get:
       tags:
         - Reports
@@ -1182,7 +1268,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/report/{id}:
+  /api/v1/report/{id}:
     get:
       tags:
         - Reports
@@ -1277,7 +1363,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/moderation/post/{id}/hide:
+  /api/v1/moderation/post/{id}/hide:
     patch:
       tags:
         - Moderation
@@ -1314,7 +1400,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/moderation/post/{id}/restore:
+  /api/v1/moderation/post/{id}/restore:
     patch:
       tags:
         - Moderation
@@ -1351,7 +1437,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/moderation/post/{id}/delete:
+  /api/v1/moderation/post/{id}/delete:
     patch:
       tags:
         - Moderation
@@ -1388,7 +1474,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/moderation/post/{id}/restore-delete:
+  /api/v1/moderation/post/{id}/restore-delete:
     patch:
       tags:
         - Moderation
@@ -1425,7 +1511,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/moderation/post/{id}/status:
+  /api/v1/moderation/post/{id}/status:
     patch:
       tags:
         - Moderation
@@ -1477,7 +1563,7 @@ paths:
                     - active
                     - matched
                     - closed
-  /api/moderation/user/{id}/suspend:
+  /api/v1/moderation/user/{id}/suspend:
     patch:
       tags:
         - Moderation
@@ -1514,7 +1600,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/moderation/user/{id}/reactivate:
+  /api/v1/moderation/user/{id}/reactivate:
     patch:
       tags:
         - Moderation
@@ -1551,7 +1637,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/posts/search:
+  /api/v1/posts/search:
     get:
       tags:
         - Search
@@ -1685,7 +1771,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/posts/search/autocomplete:
+  /api/v1/posts/search/autocomplete:
     get:
       tags:
         - Search
@@ -1768,7 +1854,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/posts/search/itinerary:
+  /api/v1/posts/search/itinerary:
     post:
       tags:
         - Search
@@ -1866,7 +1952,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/match/mine:
+  /api/v1/match/mine:
     get:
       tags:
         - Matches
@@ -1887,7 +1973,7 @@ paths:
                       $ref: "#/components/schemas/Ticket"
         "401":
           $ref: "#/components/responses/Unauthorized"
-  /api/match/history:
+  /api/v1/match/history:
     get:
       tags:
         - Matches
@@ -1962,7 +2048,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/match/journal:
+  /api/v1/match/journal:
     get:
       tags:
         - Matches
@@ -2000,7 +2086,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/match/journal/post/{postId}:
+  /api/v1/match/journal/post/{postId}:
     get:
       tags:
         - Matches
@@ -2044,7 +2130,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/match/journal/ticket/{ticketId}:
+  /api/v1/match/journal/ticket/{ticketId}:
     get:
       tags:
         - Matches
@@ -2088,7 +2174,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/match/post/{postId}:
+  /api/v1/match/post/{postId}:
     get:
       tags:
         - Matches
@@ -2120,7 +2206,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/match/{ticketId}:
+  /api/v1/match/{ticketId}:
     get:
       tags:
         - Matches
@@ -2150,7 +2236,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/match/{ticketId}/accept:
+  /api/v1/match/{ticketId}/accept:
     patch:
       tags:
         - Matches
@@ -2187,7 +2273,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/match/{ticketId}/refuse:
+  /api/v1/match/{ticketId}/refuse:
     patch:
       tags:
         - Matches
@@ -2224,7 +2310,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/restitution/{ticketId}/meeting/request:
+  /api/v1/restitution/{ticketId}/meeting/request:
     post:
       tags:
         - Restitution
@@ -2280,7 +2366,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/restitution/{ticketId}/meeting/confirm:
+  /api/v1/restitution/{ticketId}/meeting/confirm:
     patch:
       tags:
         - Restitution
@@ -2317,7 +2403,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/restitution/{ticketId}/meeting/reject:
+  /api/v1/restitution/{ticketId}/meeting/reject:
     patch:
       tags:
         - Restitution
@@ -2364,7 +2450,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/restitution/{ticketId}/deposit/request:
+  /api/v1/restitution/{ticketId}/deposit/request:
     post:
       tags:
         - Restitution
@@ -2414,7 +2500,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/restitution/{ticketId}/staff/receive:
+  /api/v1/restitution/{ticketId}/staff/receive:
     patch:
       tags:
         - Restitution
@@ -2464,7 +2550,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/restitution/{ticketId}/confirm:
+  /api/v1/restitution/{ticketId}/confirm:
     patch:
       tags:
         - Restitution
@@ -2517,7 +2603,7 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/notifications:
+  /api/v1/notifications:
     get:
       tags:
         - Notifications
@@ -2551,7 +2637,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/notifications/unread-count:
+  /api/v1/notifications/unread-count:
     get:
       tags:
         - Notifications
@@ -2572,7 +2658,7 @@ paths:
                     type: integer
         "401":
           $ref: "#/components/responses/Unauthorized"
-  /api/notifications/read-all:
+  /api/v1/notifications/read-all:
     patch:
       tags:
         - Notifications
@@ -2595,7 +2681,7 @@ paths:
                     type: integer
         "401":
           $ref: "#/components/responses/Unauthorized"
-  /api/notifications/{id}/read:
+  /api/v1/notifications/{id}/read:
     patch:
       tags:
         - Notifications
@@ -2629,7 +2715,7 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/statistics/overview:
+  /api/v1/statistics/overview:
     get:
       tags:
         - Statistics
@@ -2714,7 +2800,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/statistics/users:
+  /api/v1/statistics/users:
     get:
       tags:
         - Statistics
@@ -2842,7 +2928,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/statistics/reports:
+  /api/v1/statistics/reports:
     get:
       tags:
         - Statistics
@@ -2996,7 +3082,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/statistics/posts:
+  /api/v1/statistics/posts:
     get:
       tags:
         - Statistics
@@ -3145,7 +3231,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/statistics/places:
+  /api/v1/statistics/places:
     get:
       tags:
         - Statistics
@@ -3250,7 +3336,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/statistics/categories:
+  /api/v1/statistics/categories:
     get:
       tags:
         - Statistics
@@ -3334,7 +3420,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
-  /api/statistics/matches:
+  /api/v1/statistics/matches:
     get:
       tags:
         - Statistics

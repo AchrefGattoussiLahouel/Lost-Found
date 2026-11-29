@@ -13,7 +13,7 @@ const token = {
 const messageOnly = (description) => res(description, ref("Message"));
 
 export default {
-  "/api/auth/register": {
+  "/api/v1/auth/register": {
     post: {
       tags: ["Auth"],
       summary: "Register a new member account",
@@ -47,7 +47,7 @@ export default {
     },
   },
 
-  "/api/auth/login": {
+  "/api/v1/auth/login": {
     post: {
       tags: ["Auth"],
       summary: "Log in",
@@ -75,7 +75,7 @@ export default {
     },
   },
 
-  "/api/auth/me": {
+  "/api/v1/auth/me": {
     get: {
       tags: ["Auth"],
       summary: "Get the authenticated user",
@@ -95,7 +95,7 @@ export default {
     },
   },
 
-  "/api/auth/logout": {
+  "/api/v1/auth/logout": {
     post: {
       tags: ["Auth"],
       summary: "Log out",
@@ -108,7 +108,7 @@ export default {
     },
   },
 
-  "/api/auth/verify-email": {
+  "/api/v1/auth/verify-email": {
     post: {
       tags: ["Auth"],
       summary: "Verify an email address",
@@ -126,7 +126,7 @@ export default {
     },
   },
 
-  "/api/auth/resend-verification": {
+  "/api/v1/auth/resend-verification": {
     post: {
       tags: ["Auth"],
       summary: "Resend the verification email",
@@ -144,7 +144,7 @@ export default {
     },
   },
 
-  "/api/auth/forgot-password": {
+  "/api/v1/auth/forgot-password": {
     post: {
       tags: ["Auth"],
       summary: "Request a password reset email",
@@ -162,7 +162,7 @@ export default {
     },
   },
 
-  "/api/auth/reset-password": {
+  "/api/v1/auth/reset-password": {
     post: {
       tags: ["Auth"],
       summary: "Reset the password with a token",

@@ -99,7 +99,7 @@ const ADMIN_ONLY = "Admin only.";
 const STAFF = "Admin and personnel.";
 
 export default {
-  "/api/statistics/overview": op(
+  "/api/v1/statistics/overview": op(
     "Global dashboard (ADMIN)",
     `${ADMIN_ONLY} \`posts\` and \`users.newInPeriod\` cover the period. \`current\` and the other \`users\` counters describe the situation right now. Soft-deleted posts are never counted.`,
     [from, to],
@@ -124,7 +124,7 @@ export default {
     }),
   ),
 
-  "/api/statistics/users": op(
+  "/api/v1/statistics/users": op(
     "User statistics (ADMIN)",
     ADMIN_ONLY,
     [from, to, interval, limit],
@@ -157,7 +157,7 @@ export default {
     }),
   ),
 
-  "/api/statistics/reports": op(
+  "/api/v1/statistics/reports": op(
     "Report statistics (ADMIN)",
     `${ADMIN_ONLY} \`backlog\` is the moderation queue right now, whatever the period.`,
     [from, to, interval, limit],
@@ -188,7 +188,7 @@ export default {
     }),
   ),
 
-  "/api/statistics/posts": op(
+  "/api/v1/statistics/posts": op(
     "Post statistics (ADMIN, PERSONNEL)",
     `${STAFF} Counts posts created during the period. Soft-deleted posts are excluded everywhere except \`moderation.deleted\`.`,
     [from, to, interval, intent],
@@ -212,7 +212,7 @@ export default {
     }),
   ),
 
-  "/api/statistics/places": op(
+  "/api/v1/statistics/places": op(
     "Statistics by place (ADMIN, PERSONNEL)",
     `${STAFF} Posts of the period grouped by place and by zone.`,
     [from, to, intent, limit],
@@ -252,7 +252,7 @@ export default {
     }),
   ),
 
-  "/api/statistics/categories": op(
+  "/api/v1/statistics/categories": op(
     "Statistics by category (ADMIN, PERSONNEL)",
     `${STAFF} Posts of the period grouped by category.`,
     [from, to, intent, limit],
@@ -277,7 +277,7 @@ export default {
     }),
   ),
 
-  "/api/statistics/matches": op(
+  "/api/v1/statistics/matches": op(
     "Match statistics (ADMIN, PERSONNEL)",
     `${STAFF} \`successRate\` is the share of tickets that ended with the object handed back (\`restituted\`).`,
     [from, to, interval],

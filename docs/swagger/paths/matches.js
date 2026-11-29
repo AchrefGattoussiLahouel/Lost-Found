@@ -50,11 +50,11 @@ const op = (summary, extra = {}) => ({
 const JOURNAL_NOTE = "Returns a plain array. Defaults are page 1, limit 20.";
 
 export default {
-  "/api/match/mine": {
+  "/api/v1/match/mine": {
     get: op("List my match tickets", { responses: { 200: list("Tickets") } }),
   },
 
-  "/api/match/history": {
+  "/api/v1/match/history": {
     get: op("List all tickets (ADMIN, PERSONNEL)", {
       parameters: [
         ...pageParams(50),
@@ -65,7 +65,7 @@ export default {
     }),
   },
 
-  "/api/match/journal": {
+  "/api/v1/match/journal": {
     get: op("Match event journal (ADMIN, PERSONNEL)", {
       description: JOURNAL_NOTE,
       parameters: pageParams(100),
@@ -73,7 +73,7 @@ export default {
     }),
   },
 
-  "/api/match/journal/post/{postId}": {
+  "/api/v1/match/journal/post/{postId}": {
     get: op("Journal for a post (ADMIN, PERSONNEL)", {
       description: JOURNAL_NOTE,
       parameters: [pathId("postId"), ...pageParams(100)],
@@ -81,7 +81,7 @@ export default {
     }),
   },
 
-  "/api/match/journal/ticket/{ticketId}": {
+  "/api/v1/match/journal/ticket/{ticketId}": {
     get: op("Journal for a ticket (ADMIN, PERSONNEL)", {
       description: JOURNAL_NOTE,
       parameters: [pathId("ticketId"), ...pageParams(100)],
@@ -89,14 +89,14 @@ export default {
     }),
   },
 
-  "/api/match/post/{postId}": {
+  "/api/v1/match/post/{postId}": {
     get: op("List tickets for a post", {
       parameters: [pathId("postId")],
       responses: { 200: list("Tickets"), ...errors("NotFound") },
     }),
   },
 
-  "/api/match/{ticketId}": {
+  "/api/v1/match/{ticketId}": {
     get: op("Get a ticket", {
       parameters: [pathId("ticketId")],
       responses: {
@@ -106,7 +106,7 @@ export default {
     }),
   },
 
-  "/api/match/{ticketId}/accept": {
+  "/api/v1/match/{ticketId}/accept": {
     patch: op("Accept a match", {
       "x-keep-403": true,
       parameters: [pathId("ticketId")],
@@ -114,7 +114,7 @@ export default {
     }),
   },
 
-  "/api/match/{ticketId}/refuse": {
+  "/api/v1/match/{ticketId}/refuse": {
     patch: op("Refuse a match", {
       "x-keep-403": true,
       parameters: [pathId("ticketId")],
@@ -124,7 +124,7 @@ export default {
 
   // ----- Restitution -----
 
-  "/api/restitution/{ticketId}/meeting/request": {
+  "/api/v1/restitution/{ticketId}/meeting/request": {
     post: {
       tags: ["Restitution"],
       summary: "Request a meeting to hand over the item",
@@ -144,7 +144,7 @@ export default {
     },
   },
 
-  "/api/restitution/{ticketId}/meeting/confirm": {
+  "/api/v1/restitution/{ticketId}/meeting/confirm": {
     patch: {
       tags: ["Restitution"],
       summary: "Confirm the requested meeting",
@@ -155,7 +155,7 @@ export default {
     },
   },
 
-  "/api/restitution/{ticketId}/meeting/reject": {
+  "/api/v1/restitution/{ticketId}/meeting/reject": {
     patch: {
       tags: ["Restitution"],
       summary: "Reject the requested meeting",
@@ -170,7 +170,7 @@ export default {
     },
   },
 
-  "/api/restitution/{ticketId}/deposit/request": {
+  "/api/v1/restitution/{ticketId}/deposit/request": {
     post: {
       tags: ["Restitution"],
       summary: "Ask the finder to deposit the item with staff",
@@ -188,7 +188,7 @@ export default {
     },
   },
 
-  "/api/restitution/{ticketId}/staff/receive": {
+  "/api/v1/restitution/{ticketId}/staff/receive": {
     patch: {
       tags: ["Restitution"],
       summary: "Staff confirms receipt of the item",
@@ -204,7 +204,7 @@ export default {
     },
   },
 
-  "/api/restitution/{ticketId}/confirm": {
+  "/api/v1/restitution/{ticketId}/confirm": {
     patch: {
       tags: ["Restitution"],
       summary: "Confirm the item was returned to its owner",

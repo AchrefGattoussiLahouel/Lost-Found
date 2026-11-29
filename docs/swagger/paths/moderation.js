@@ -37,13 +37,13 @@ const userOp = (summary) => ({
 });
 
 export default {
-  "/api/moderation/post/{id}/hide": { patch: postOp("Hide a post") },
-  "/api/moderation/post/{id}/restore": { patch: postOp("Unhide a post") },
-  "/api/moderation/post/{id}/delete": { patch: postOp("Delete a post") },
-  "/api/moderation/post/{id}/restore-delete": {
+  "/api/v1/moderation/post/{id}/hide": { patch: postOp("Hide a post") },
+  "/api/v1/moderation/post/{id}/restore": { patch: postOp("Unhide a post") },
+  "/api/v1/moderation/post/{id}/delete": { patch: postOp("Delete a post") },
+  "/api/v1/moderation/post/{id}/restore-delete": {
     patch: postOp("Restore a deleted post"),
   },
-  "/api/moderation/post/{id}/status": {
+  "/api/v1/moderation/post/{id}/status": {
     patch: {
       ...postOp("Force a post status"),
       requestBody: body({
@@ -53,6 +53,6 @@ export default {
       }),
     },
   },
-  "/api/moderation/user/{id}/suspend": { patch: userOp("Suspend a user") },
-  "/api/moderation/user/{id}/reactivate": { patch: userOp("Reactivate a user") },
+  "/api/v1/moderation/user/{id}/suspend": { patch: userOp("Suspend a user") },
+  "/api/v1/moderation/user/{id}/reactivate": { patch: userOp("Reactivate a user") },
 };
