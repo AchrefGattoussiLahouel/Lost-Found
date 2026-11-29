@@ -30,7 +30,6 @@ const postSchema = new Schema(
     start: { type: Date, default: null },
     end: { type: Date, default: null },
 
-    user: ref("User", { default: null }),
     createdBy: ref("User", { required: true }),
     contact: { name: String, phone: String },
     previousPost: ref("Post"),
@@ -91,9 +90,10 @@ postSchema.index({
 });
 postSchema.index({ title: "text", description: "text" });
 postSchema.index({ place: 1 });
-postSchema.index({ createdAt: -1 }); // statistics: period filter
+postSchema.index({ createdAt: -1 });
 postSchema.index({ user: 1, createdAt: -1 });
 postSchema.index({ status: 1, expiresAt: 1 });
 postSchema.index({ "custody.state": 1, "custody.depositDeadline": 1 });
+postSchema.index({ createdBy: 1, createdAt: -1 });
 
 export default mongoose.model("Post", postSchema);
