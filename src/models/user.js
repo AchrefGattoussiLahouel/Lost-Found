@@ -72,6 +72,9 @@ const userSchema = new mongoose.Schema(
   },
 );
 
+// Statistics: period filter
+userSchema.index({ createdAt: -1 });
+
 const User = mongoose.model("User", userSchema);
 
 export default User;

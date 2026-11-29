@@ -40,4 +40,17 @@ router.delete(
   postController.deleteById,
 );
 
+router.post(
+  "/:id/deposit",
+  validate(Schema.idParam, "params"),
+  postController.declareDeposit,
+);
+
+router.post(
+  "/:id/receive",
+  validate(Schema.idParam, "params"),
+  validate(Schema.receiveSchema, "body"),
+  postController.receiveAtOffice,
+);
+
 export default router;
