@@ -48,6 +48,8 @@ const categoriesQuery = Joi.object({ ...period, intent, limit }).with(
   "from",
 );
 
+const matchesQuery = Joi.object({ ...period, interval }).with("to", "from");
+
 export default {
   overviewQuery,
   postsQuery,
@@ -55,4 +57,5 @@ export default {
   reportsQuery,
   placesQuery,
   categoriesQuery,
+  matchesQuery,
 };

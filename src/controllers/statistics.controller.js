@@ -30,4 +30,9 @@ const categories = async (req, res) => {
   return res.status(200).json({ data });
 };
 
-export default { overview, posts, users, reports, places, categories };
+const matches = async (req, res) => {
+  const data = await statisticsService.matches(req.validated.query);
+  return res.status(200).json({ data });
+};
+
+export default { overview, posts, users, reports, places, categories, matches };

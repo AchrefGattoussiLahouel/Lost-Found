@@ -33,4 +33,6 @@ const TicketSchema = new Schema(
 );
 
 TicketSchema.index({ lostId: 1, foundId: 1 }, { unique: true });
+TicketSchema.index({ createdAt: -1 });
+
 export default mongoose.model("Ticket", TicketSchema);

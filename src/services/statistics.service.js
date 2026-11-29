@@ -3,6 +3,7 @@ import User from "../models/user.js";
 import Report from "../models/report.js";
 import Place from "../models/place.js";
 import Category from "../models/category.js";
+import Ticket from "../models/Ticket.js";
 import {
   INTENTS,
   POST_STATUS,
@@ -16,11 +17,13 @@ import {
   REPORT_PENDING_STATUSES,
 } from "../constants/report.js";
 import { USER_ROLES, USER_STATUS } from "../constants/user.js";
+import { TICKET_STATUS, TICKET_TIER } from "../constants/tickets.js";
 import {
   resolvePeriod,
   dateRange,
   percentage,
   msToHours,
+  round,
   countMap,
   sumValues,
   countIf,
@@ -229,6 +232,7 @@ const users = async ({ interval, limit, ...range }) => {
   const inPeriod = { createdAt: dateRange(period) };
 
   const [[accounts], [contributors]] = await Promise.all([
+    // Accounts
     User.aggregate([
       {
         $facet: {
@@ -245,10 +249,10 @@ const users = async ({ interval, limit, ...range }) => {
     ]),
     // Members who posted during the period
     Post.aggregate([
-      { $match: { ...inPeriod, ...LIVE, user: { $ne: null } } },
+      { $match: { ...inPeriod, ...LIVE } },
       {
         $group: {
-          _id: "$user",
+          _id: "$createdBy",
           posts: { $sum: 1 },
           lost: countIf(isLost),
           found: countIf(isFound),
@@ -382,6 +386,42 @@ const reports = async ({ interval, limit, ...range }) => {
   };
 };
 
+const matches = async ({ interval, ...range }) => {
+  const period = resolvePeriod(range);
+
+  const [result] = await Ticket.aggregate([
+    { $match: { createdAt: dateRange(period) } },
+    {
+      $facet: {
+        byStatus: [groupCount("status")],
+        byTier: [groupCount("tier")],
+        score: [{ $group: { _id: null, avg: { $avg: "$scores.total" } } }],
+        timeline: timelineStages("createdAt", interval),
+      },
+    },
+  ]);
+
+  const byStatus = countMap(result.byStatus, values(TICKET_STATUS));
+  const total = sumValues(byStatus);
+  const avgScore = result.score[0]?.avg;
+
+  return {
+    period: present(period, interval),
+    total,
+    byStatus,
+    byTier: countMap(result.byTier, values(TICKET_TIER)),
+    avgScore: avgScore == null ? null : round(avgScore, 2),
+    // share of proposed matches that ended with the object handed back
+    successRate: percentage(byStatus[TICKET_STATUS.RESTITUTED], total),
+    timeline: result.timeline,
+  };
+};
+
+/**
+ * Posts of the period grouped by a referenced entity (place / category),
+ * with the lost / found split and the resolution rate of each group.
+ * `extraFacets` lets a caller add more breakdowns on the grouped rows.
+ */
 const breakdownPosts = async ({
   groupField,
   model,
@@ -510,6 +550,7 @@ export default {
   posts,
   users,
   reports,
+  matches,
   places,
   categories,
 };

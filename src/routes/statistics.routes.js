@@ -53,4 +53,11 @@ router.get(
   statisticsController.categories,
 );
 
+router.get(
+  "/matches",
+  Authmiddleware.authorize(USER_ROLES.ADMIN, USER_ROLES.PERSONNEL),
+  validate(Schema.matchesQuery, "query"),
+  statisticsController.matches,
+);
+
 export default router;
