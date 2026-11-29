@@ -24,6 +24,8 @@ tags:
     description: Admin actions on posts and users
   - name: Notifications
     description: In-app notifications
+  - name: Statistics
+    description: Dashboards and analytics (admin and staff)
 paths:
   /api/auth/register:
     post:
@@ -2625,6 +2627,828 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/statistics/overview:
+    get:
+      tags:
+        - Statistics
+      summary: Global dashboard (ADMIN)
+      description: Admin only. `posts` and `users.newInPeriod` cover the period. `current` and the other `users` counters describe the situation right now. Soft-deleted posts are never counted.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Start of the period. Defaults to 30 days before `to`.
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: End of the period. Defaults to now. Requires `from` and must not be before it (otherwise 422).
+      responses:
+        "200":
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      period:
+                        type: object
+                        description: The period actually used, after defaults were applied
+                        properties:
+                          from:
+                            type: string
+                            format: date-time
+                          to:
+                            type: string
+                            format: date-time
+                      posts:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+                          lost:
+                            type: integer
+                          found:
+                            type: integer
+                          resolved:
+                            type: integer
+                          resolutionRate:
+                            type: number
+                            description: Percentage
+                      current:
+                        type: object
+                        properties:
+                          activePosts:
+                            type: integer
+                          matchedPosts:
+                            type: integer
+                          closedPosts:
+                            type: integer
+                          hiddenPosts:
+                            type: integer
+                          overdueDeposits:
+                            type: integer
+                            description: Found items not yet at the office whose deposit deadline passed
+                          pendingReports:
+                            type: integer
+                      users:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+                          active:
+                            type: integer
+                          newInPeriod:
+                            type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/statistics/users:
+    get:
+      tags:
+        - Statistics
+      summary: User statistics (ADMIN)
+      description: Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Start of the period. Defaults to 30 days before `to`.
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: End of the period. Defaults to now. Requires `from` and must not be before it (otherwise 422).
+        - name: interval
+          in: query
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+            default: day
+          description: Bucket size of the timeline. Buckets are computed in the Africa/Tunis timezone, and weeks start on Monday.
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+          description: Maximum number of rows in the top lists.
+      responses:
+        "200":
+          description: User statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      period:
+                        type: object
+                        description: The period actually used, after defaults were applied
+                        properties:
+                          from:
+                            type: string
+                            format: date-time
+                          to:
+                            type: string
+                            format: date-time
+                          interval:
+                            type: string
+                            enum:
+                              - day
+                              - week
+                              - month
+                      total:
+                        type: integer
+                      byRole:
+                        type: object
+                        properties:
+                          admin:
+                            type: integer
+                          personnel:
+                            type: integer
+                          membre:
+                            type: integer
+                      byStatus:
+                        type: object
+                        properties:
+                          active:
+                            type: integer
+                          pending:
+                            type: integer
+                          suspended:
+                            type: integer
+                          deleted:
+                            type: integer
+                      newInPeriod:
+                        type: integer
+                      activeUsers:
+                        type: integer
+                        description: Distinct accounts (members or staff) that created at least one post during the period
+                      topContributors:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            userId:
+                              type: string
+                            firstName:
+                              type: string
+                            lastName:
+                              type: string
+                            posts:
+                              type: integer
+                            lost:
+                              type: integer
+                            found:
+                              type: integer
+                            resolved:
+                              type: integer
+                      registrations:
+                        type: array
+                        description: New accounts per interval. Oldest first. Buckets with no data are omitted, so fill the gaps on the client.
+                        items:
+                          type: object
+                          properties:
+                            date:
+                              type: string
+                              example: 2026-11-23
+                              description: "First day of the bucket (YYYY-MM-DD, Africa/Tunis): the day itself, the Monday of the week, or the 1st of the month"
+                            count:
+                              type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/statistics/reports:
+    get:
+      tags:
+        - Statistics
+      summary: Report statistics (ADMIN)
+      description: Admin only. `backlog` is the moderation queue right now, whatever the period.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Start of the period. Defaults to 30 days before `to`.
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: End of the period. Defaults to now. Requires `from` and must not be before it (otherwise 422).
+        - name: interval
+          in: query
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+            default: day
+          description: Bucket size of the timeline. Buckets are computed in the Africa/Tunis timezone, and weeks start on Monday.
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+          description: Maximum number of rows in the top lists.
+      responses:
+        "200":
+          description: Report statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      period:
+                        type: object
+                        description: The period actually used, after defaults were applied
+                        properties:
+                          from:
+                            type: string
+                            format: date-time
+                          to:
+                            type: string
+                            format: date-time
+                          interval:
+                            type: string
+                            enum:
+                              - day
+                              - week
+                              - month
+                      total:
+                        type: integer
+                      byStatus:
+                        type: object
+                        properties:
+                          open:
+                            type: integer
+                          in_review:
+                            type: integer
+                          resolved:
+                            type: integer
+                          dismissed:
+                            type: integer
+                      byReason:
+                        type: object
+                        properties:
+                          fake:
+                            type: integer
+                          inappropriate:
+                            type: integer
+                          duplicate:
+                            type: integer
+                          incorrect_info:
+                            type: integer
+                          personal_info:
+                            type: integer
+                          other:
+                            type: integer
+                      byAction:
+                        type: object
+                        description: Only reports that have been handled
+                        properties:
+                          none:
+                            type: integer
+                          hide_post:
+                            type: integer
+                          delete_post:
+                            type: integer
+                      avgHandlingHours:
+                        type: number
+                        nullable: true
+                        description: Null when there is no data
+                      backlog:
+                        type: integer
+                        description: Reports still pending (open or in review)
+                      mostReportedPosts:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            postId:
+                              type: string
+                            reports:
+                              type: integer
+                            lastReportedAt:
+                              type: string
+                              format: date-time
+                            title:
+                              type: string
+                            intent:
+                              type: string
+                              enum:
+                                - lost
+                                - found
+                            status:
+                              type: string
+                              enum:
+                                - active
+                                - matched
+                                - closed
+                            isHidden:
+                              type: boolean
+                      timeline:
+                        type: array
+                        description: Reports per interval. Oldest first. Buckets with no data are omitted, so fill the gaps on the client.
+                        items:
+                          type: object
+                          properties:
+                            date:
+                              type: string
+                              example: 2026-11-23
+                              description: "First day of the bucket (YYYY-MM-DD, Africa/Tunis): the day itself, the Monday of the week, or the 1st of the month"
+                            count:
+                              type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/statistics/posts:
+    get:
+      tags:
+        - Statistics
+      summary: Post statistics (ADMIN, PERSONNEL)
+      description: Admin and personnel. Counts posts created during the period. Soft-deleted posts are excluded everywhere except `moderation.deleted`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Start of the period. Defaults to 30 days before `to`.
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: End of the period. Defaults to now. Requires `from` and must not be before it (otherwise 422).
+        - name: interval
+          in: query
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+            default: day
+          description: Bucket size of the timeline. Buckets are computed in the Africa/Tunis timezone, and weeks start on Monday.
+        - name: intent
+          in: query
+          schema:
+            type: string
+            enum:
+              - lost
+              - found
+      responses:
+        "200":
+          description: Post statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      period:
+                        type: object
+                        description: The period actually used, after defaults were applied
+                        properties:
+                          from:
+                            type: string
+                            format: date-time
+                          to:
+                            type: string
+                            format: date-time
+                          interval:
+                            type: string
+                            enum:
+                              - day
+                              - week
+                              - month
+                      total:
+                        type: integer
+                      byIntent:
+                        type: object
+                        properties:
+                          lost:
+                            type: integer
+                          found:
+                            type: integer
+                      byStatus:
+                        type: object
+                        properties:
+                          active:
+                            type: integer
+                          matched:
+                            type: integer
+                          closed:
+                            type: integer
+                      byCloseReason:
+                        type: object
+                        properties:
+                          resolved:
+                            type: integer
+                          expired:
+                            type: integer
+                          deleted_by_user:
+                            type: integer
+                          match_refused:
+                            type: integer
+                          moderation:
+                            type: integer
+                      resolutionRate:
+                        type: number
+                        description: Percentage
+                      avgResolutionHours:
+                        type: number
+                        nullable: true
+                        description: Average time from creation to a `resolved` close
+                      moderation:
+                        type: object
+                        properties:
+                          hidden:
+                            type: integer
+                          deleted:
+                            type: integer
+                      custody:
+                        type: object
+                        properties:
+                          byState:
+                            type: object
+                            description: Found posts only
+                            properties:
+                              with_finder:
+                                type: integer
+                              deposit_required:
+                                type: integer
+                              office_pending:
+                                type: integer
+                              at_office:
+                                type: integer
+                              returned:
+                                type: integer
+                          overdueDeposits:
+                            type: integer
+                      timeline:
+                        type: array
+                        description: Posts per interval. Oldest first. Buckets with no data are omitted, so fill the gaps on the client.
+                        items:
+                          type: object
+                          properties:
+                            date:
+                              type: string
+                              example: 2026-11-23
+                              description: "First day of the bucket (YYYY-MM-DD, Africa/Tunis): the day itself, the Monday of the week, or the 1st of the month"
+                            count:
+                              type: integer
+                            lost:
+                              type: integer
+                            found:
+                              type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/statistics/places:
+    get:
+      tags:
+        - Statistics
+      summary: Statistics by place (ADMIN, PERSONNEL)
+      description: Admin and personnel. Posts of the period grouped by place and by zone.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Start of the period. Defaults to 30 days before `to`.
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: End of the period. Defaults to now. Requires `from` and must not be before it (otherwise 422).
+        - name: intent
+          in: query
+          schema:
+            type: string
+            enum:
+              - lost
+              - found
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+          description: Maximum number of rows in the top lists.
+      responses:
+        "200":
+          description: Place statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      period:
+                        type: object
+                        description: The period actually used, after defaults were applied
+                        properties:
+                          from:
+                            type: string
+                            format: date-time
+                          to:
+                            type: string
+                            format: date-time
+                      totalPlaces:
+                        type: integer
+                        description: Number of distinct places with at least one post
+                      topPlaces:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            name:
+                              type: string
+                            zone:
+                              type: string
+                            total:
+                              type: integer
+                            lost:
+                              type: integer
+                            found:
+                              type: integer
+                            resolved:
+                              type: integer
+                            resolutionRate:
+                              type: number
+                              description: Percentage
+                      byZone:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            zone:
+                              type: string
+                              description: "`unspecified` when the place has no zone"
+                            total:
+                              type: integer
+                            lost:
+                              type: integer
+                            found:
+                              type: integer
+                            resolved:
+                              type: integer
+                            resolutionRate:
+                              type: number
+                              description: Percentage
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/statistics/categories:
+    get:
+      tags:
+        - Statistics
+      summary: Statistics by category (ADMIN, PERSONNEL)
+      description: Admin and personnel. Posts of the period grouped by category.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Start of the period. Defaults to 30 days before `to`.
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: End of the period. Defaults to now. Requires `from` and must not be before it (otherwise 422).
+        - name: intent
+          in: query
+          schema:
+            type: string
+            enum:
+              - lost
+              - found
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+          description: Maximum number of rows in the top lists.
+      responses:
+        "200":
+          description: Category statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      period:
+                        type: object
+                        description: The period actually used, after defaults were applied
+                        properties:
+                          from:
+                            type: string
+                            format: date-time
+                          to:
+                            type: string
+                            format: date-time
+                      totalCategories:
+                        type: integer
+                        description: Number of distinct categories with at least one post
+                      topCategories:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            name:
+                              type: string
+                            total:
+                              type: integer
+                            lost:
+                              type: integer
+                            found:
+                              type: integer
+                            resolved:
+                              type: integer
+                            resolutionRate:
+                              type: number
+                              description: Percentage
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Validation"
+  /api/statistics/matches:
+    get:
+      tags:
+        - Statistics
+      summary: Match statistics (ADMIN, PERSONNEL)
+      description: Admin and personnel. `successRate` is the share of tickets that ended with the object handed back (`restituted`).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Start of the period. Defaults to 30 days before `to`.
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: End of the period. Defaults to now. Requires `from` and must not be before it (otherwise 422).
+        - name: interval
+          in: query
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+            default: day
+          description: Bucket size of the timeline. Buckets are computed in the Africa/Tunis timezone, and weeks start on Monday.
+      responses:
+        "200":
+          description: Match statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      period:
+                        type: object
+                        description: The period actually used, after defaults were applied
+                        properties:
+                          from:
+                            type: string
+                            format: date-time
+                          to:
+                            type: string
+                            format: date-time
+                          interval:
+                            type: string
+                            enum:
+                              - day
+                              - week
+                              - month
+                      total:
+                        type: integer
+                      byStatus:
+                        type: object
+                        properties:
+                          PROPOSED:
+                            type: integer
+                          ACCEPTED:
+                            type: integer
+                          MEETING_REQUESTED:
+                            type: integer
+                          MEETING_CONFIRMED:
+                            type: integer
+                          MEETING_REJECTED:
+                            type: integer
+                          DEPOSIT_REQUESTED:
+                            type: integer
+                          AT_STAFF:
+                            type: integer
+                          RESTITUTED:
+                            type: integer
+                          REFUSED:
+                            type: integer
+                          CANCELLED:
+                            type: integer
+                          HANDED_OVER:
+                            type: integer
+                          CLOSED:
+                            type: integer
+                      byTier:
+                        type: object
+                        properties:
+                          ALERT:
+                            type: integer
+                          POSSIBLE:
+                            type: integer
+                      avgScore:
+                        type: number
+                        nullable: true
+                        description: Average total score, null when there is no data
+                      successRate:
+                        type: number
+                        description: Percentage
+                      timeline:
+                        type: array
+                        description: Tickets per interval. Oldest first. Buckets with no data are omitted, so fill the gaps on the client.
+                        items:
+                          type: object
+                          properties:
+                            date:
+                              type: string
+                              example: 2026-11-23
+                              description: "First day of the bucket (YYYY-MM-DD, Africa/Tunis): the day itself, the Monday of the week, or the 1st of the month"
+                            count:
+                              type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "422":
           $ref: "#/components/responses/Validation"
 components:
