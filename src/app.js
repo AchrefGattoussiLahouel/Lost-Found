@@ -8,11 +8,12 @@ import matchRoutes from "./routes/match.routes.js";
 import restitutionRoutes from "./routes/restitution.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
 
-
 import reportRoutes from "./routes/report.routes.js";
 import moderationRoutes from "./routes/moderation.routes.js";
 import searchRoutes from "./routes/search.routes.js";
 import statisticsRoutes from "./routes/statistics.routes.js";
+
+import rateLimit from "express-rate-limit";
 
 import userRoutes from "./routes/user.routes.js";
 const app = express();
@@ -25,16 +26,31 @@ app.get("/", (req, res) => {
   });
 });
 
-app.use("/api/auth", authRoutes);
-app.use("/api/post", postRoutes);
-app.use("/api/match", matchRoutes);
-app.use("/api/restitution", restitutionRoutes);
-app.use("/api/notifications", notificationRoutes);
-app.use("/api/report", reportRoutes);
-app.use("/api/moderation", moderationRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/posts/search", searchRoutes);
-app.use("/api/statistics", statisticsRoutes);
+const limiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  limit: 100, // 100 requêtes par minute et par IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: {
+      code: "RATE_LIMIT_EXCEEDED",
+      message: "Too many requests, please try again later.",
+      retryable: true,
+    },
+  },
+});
+
+app.use("/api/v1", limiter);
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/post", postRoutes);
+app.use("/api/v1/match", matchRoutes);
+app.use("/api/v1/restitution", restitutionRoutes);
+app.use("/api/v1/notifications", notificationRoutes);
+app.use("/api/v1/report", reportRoutes);
+app.use("/api/v1/moderation", moderationRoutes);
+app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/posts/search", searchRoutes);
+app.use("/api/v1/statistics", statisticsRoutes);
 
 if (process.env.NODE_ENV !== "production") {
   app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(spec));
