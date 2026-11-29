@@ -3,7 +3,7 @@ import matchController from "../controllers/match.controller.js";
 import validate from "../middlewares/validate.js";
 import AuthMiddleware from "../middlewares/auth.middleware.js";
 import MatchSchema from "../validators/match.validator.js";
-import ROLES from "../constants/roles.js";
+import { USER_ROLES } from "../constants/user.js";
 
 const router = express.Router();
 
@@ -13,21 +13,21 @@ router.get("/mine", matchController.mine);
 
 router.get(
   "/history",
-  AuthMiddleware.authorize(ROLES.PERSONNEL, ROLES.ADMIN),
+  AuthMiddleware.authorize(USER_ROLES.PERSONNEL, USER_ROLES.ADMIN),
   validate(MatchSchema.historyQuery, "query"),
   matchController.history,
 );
 
 router.get(
   "/journal",
-  AuthMiddleware.authorize(ROLES.PERSONNEL, ROLES.ADMIN),
+  AuthMiddleware.authorize(USER_ROLES.PERSONNEL, USER_ROLES.ADMIN),
   validate(MatchSchema.journalQuery, "query"),
   matchController.journal,
 );
 
 router.get(
   "/journal/post/:postId",
-  AuthMiddleware.authorize(ROLES.PERSONNEL, ROLES.ADMIN),
+  AuthMiddleware.authorize(USER_ROLES.PERSONNEL, USER_ROLES.ADMIN),
   validate(MatchSchema.postId, "params"),
   validate(MatchSchema.journalQuery, "query"),
   matchController.journalForPost,
@@ -35,7 +35,7 @@ router.get(
 
 router.get(
   "/journal/ticket/:ticketId",
-  AuthMiddleware.authorize(ROLES.PERSONNEL, ROLES.ADMIN),
+  AuthMiddleware.authorize(USER_ROLES.PERSONNEL, USER_ROLES.ADMIN),
   validate(MatchSchema.ticketId, "params"),
   validate(MatchSchema.journalQuery, "query"),
   matchController.journalForTicket,
