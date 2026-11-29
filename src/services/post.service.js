@@ -3,6 +3,7 @@ import Post from "../models/post.js";
 import Category from "../models/category.js";
 import Place from "../models/place.js";
 import Errors from "../errors/index.js";
+import events from "../utils/events.js";
 import {
   INTENTS,
   CUSTODY_STATE,
@@ -296,32 +297,7 @@ const receiveAtOffice = async (id, { storageSpot }, staff) => {
   return getById(id, staff);
 };
 
-const requireDepositForUnmatched = async () => {
-  const now = new Date();
-  const filter = {
-    intent: INTENTS.FOUND,
-    status: POST_STATUS.ACTIVE,
-    activeMatch: null,                      // aucun match en cours
-    "custody.state": CUSTODY_STATE.WITH_FINDER,
-    "custody.depositDeadline": { $lt: now },
-  };
-  const posts = await Post.find(filter).select("_id user");
-  if (!posts.length) return 0;
 
-  await Post.updateMany(
-    { _id: { $in: posts.map((p) => p._id) }, ...filter },   // refiltre : évite d'écraser un changement récent
-    {
-      "custody.state": CUSTODY_STATE.DEPOSIT_REQUIRED,
-      "custody.depositReason": DEPOSIT_REASON.DEADLINE_PASSED,
-      "custody.depositRequiredAt": now,
-      "custody.depositDeadline": new Date(now.getTime() + DEPOSIT_WINDOW_MINUTES * MINUTE),
-    },
-  );
-  for (const p of posts) {
-    events.emit(EVENTS.DEPOSIT_REQUIRED, { postId: p._id, userId: p.user, reason: DEPOSIT_REASON.DEADLINE_PASSED });
-  }
-  return posts.length;
-};
 
 
 

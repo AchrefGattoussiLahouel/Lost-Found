@@ -48,9 +48,8 @@ router.post(
 
 router.post(
   "/:id/receive",
-  Authmiddleware.authorize(USER_ROLES.ADMIN, USER_ROLES.PERSONNEL),
   validate(Schema.idParam, "params"),
-  validate(Schema.receiveAtOfficeSchema, "body"),
+  validate(Schema.receiveSchema, "body"),
   postController.receiveAtOffice,
 );
 

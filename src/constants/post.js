@@ -32,8 +32,12 @@ export const DEPOSIT_REASONS = Object.freeze({
 export const RETENTION_DAYS = 30; // time to keep a post before it is automatically closed
 export const DEPOSIT_WINDOW_MINUTES = 1; // time to return the item to the office after a post of found is made
 
+export const JOB_INTERVALS = {
+    DEPOSIT_REQUIRED: 60 * 1000,
+    OVERDUE: 60 * 1000,
+    EXPIRATION: 60 * 60 * 1000
+};
 
-export const JOB_INTERVAL_MS = 60 * 1000;   // les jobs tournent chaque minute
 
 export const EVENTS = Object.freeze({
   DEPOSIT_REQUIRED: "post.deposit_required",

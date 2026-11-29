@@ -51,7 +51,7 @@ class InvalidPostStatusError extends AppError {
     });
   }
 }
-export class InvalidCustodyStateError extends AppError {
+class InvalidCustodyStateError extends AppError {
   constructor(current) {
     super({
       status: 409,
@@ -62,7 +62,7 @@ export class InvalidCustodyStateError extends AppError {
   }
 }
 
-export class NotAFoundObjectError extends AppError {
+class NotAFoundObjectError extends AppError {
   constructor() {
     super({
       status: 409,

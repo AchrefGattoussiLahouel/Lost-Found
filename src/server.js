@@ -1,12 +1,14 @@
 import "dotenv/config";
 import app from "./app.js";
 import connectDB from "./config/db.js";
+import { startJobs, stopJobs } from "./jobs/index.js";
 
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
     await connectDB();
+    startJobs();                       
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
@@ -16,5 +18,7 @@ const startServer = async () => {
     process.exit(1);
   }
 };
+
+process.on("SIGINT", () => { stopJobs(); process.exit(0); });
 
 startServer();
