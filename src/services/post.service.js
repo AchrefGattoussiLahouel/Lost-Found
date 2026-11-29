@@ -6,12 +6,14 @@ import Errors from "../errors/index.js";
 import {
   INTENTS,
   POST_STATUS,
+  CLOSE_REASONS,
   CUSTODY_STATE,
   RETENTION_DAYS,
   DEPOSIT_WINDOW_MINUTES,
 } from "../constants/post.js";
 import { isStaff, canView, present } from "../rules/post.rules.js";
 import { publishPostCreated } from "../queue/matching.publisher.js";
+import { getSkip, paginationMeta } from "../utils/pagination.js";
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
@@ -43,8 +45,6 @@ const create = async (data, actor) => {
     category: data.category,
     place: data.place,
     placeDetails: data.placeDetails,
-    lat: data.lat ?? place.lat,
-    lng: data.lng ?? place.lng,
     start: data.start,
     end: data.end,
     color: data.color,
@@ -94,7 +94,6 @@ const getById = async (id, actor) => {
   const query = Post.findById(id);
   if (isStaff(actor)) query.select("+secret_detail");
   const post = await populate(query);
-
   if (!post || !canView(actor, post)) {
     throw new Errors.PostNotFoundError();
   }
@@ -124,7 +123,7 @@ const mine = async (actor, { page = 1, limit = 10, intent, status } = {}) => {
   if (intent) filter.intent = intent;
   if (status) filter.status = status;
 
-  const skip = (page - 1) * limit;
+  const skip = getSkip(page, limit);
   const [items, total] = await Promise.all([
     populate(Post.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit)),
     Post.countDocuments(filter),
@@ -132,7 +131,7 @@ const mine = async (actor, { page = 1, limit = 10, intent, status } = {}) => {
 
   return {
     items: items.map((d) => present(actor, d)),
-    meta: { page, limit, total, pages: Math.ceil(total / limit) },
+    meta: paginationMeta({ page, limit, total }),
   };
 };
 
@@ -149,7 +148,7 @@ const listAll = async (actor, filters = {}) => {
   if (intent) filter.intent = intent;
   if (status) filter.status = status;
 
-  const skip = (page - 1) * limit;
+  const skip = getSkip(page, limit);
 
   const [items, total] = await Promise.all([
     populate(Post.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit)),
@@ -158,13 +157,168 @@ const listAll = async (actor, filters = {}) => {
 
   return {
     items: items.map((d) => present(actor, d)),
-    meta: {
-      page,
-      limit,
-      total,
-      pages: Math.ceil(total / limit),
-    },
+    meta: paginationMeta({ page, limit, total }),
   };
 };
 
-export default { create, getById, mine, listAll, findById, findByIntent };
+// Update a post by its id for the owner or the staff
+const update = async (id, data, actor) => {
+  const query = Post.findById(id);
+
+  if (isStaff(actor)) {
+    query.select("+secret_detail");
+  }
+
+  const post = await query;
+
+  if (!post) {
+    throw new Errors.PostNotFoundError();
+  }
+
+  if (!canView(actor, post)) {
+    throw new Errors.AuthorizationError();
+  }
+
+  // Don't edit posts involved in a match or already closed.
+  if (post.status !== "active") {
+    throw new Errors.PostNotEditableError();
+  }
+
+  // Only allow these fields to be modified.
+  const editableFields = [
+    "title",
+    "description",
+    "category",
+    "place",
+    "placeDetails",
+    "start",
+    "end",
+    "color",
+    "brand",
+    "photos",
+    "secret_detail",
+  ];
+
+  const updates = {};
+
+  for (const field of editableFields) {
+    if (data[field] !== undefined) {
+      updates[field] = data[field];
+    }
+  }
+
+  if (updates.category) {
+    const category = await Category.findOne({
+      _id: updates.category,
+      isActive: true,
+    });
+
+    if (!category) throw new Errors.InvalidCategoryError();
+  }
+
+  if (updates.place) {
+    const place = await Place.findOne({
+      _id: updates.place,
+      isActive: true,
+    });
+
+    if (!place) throw new Errors.InvalidPlaceError();
+  }
+
+  Object.assign(post, updates);
+
+  await post.save();
+
+  return getById(post._id, actor);
+};
+
+const getTrash = async (actor, { page = 1, limit = 10 }) => {
+  const filter = { _id: actor, isDeleted: true };
+  const skip = getSkip(page, limit);
+  const [items, total] = await Promise.all([
+    populate(Post.find(filter)).skip(skip).limit(limit),
+    Post.countDocuments(filter),
+  ]);
+
+  const posts = items.map((p) => present(actor, p));
+
+  return {
+    data: posts,
+    meta: paginationMeta({ page, limit, total }),
+  };
+};
+
+
+const deleteById = async (actor, id) => {
+  const post = await Post.findById(id);
+  if (!post || !canView(actor, post)) {
+    throw new Errors.PostNotFoundError();
+  }
+  if (post.isDeleted) {
+    throw new Errors.ConflictError("Post already deleted.");
+  }
+
+  post.isHidden = true;
+  post.isDeleted = true;
+  post.deletedAt = new Date();
+  post.deletedBy = actor._id;
+
+  await post.save();
+};
+
+const KEPT_CUSTODY_STATES = [
+  CUSTODY_STATE.AT_OFFICE,
+  CUSTODY_STATE.OFFICE_PENDING,
+  CUSTODY_STATE.RETURNED,
+];
+const closeAllByOwner = async (userId) => {
+  const now = new Date();
+
+  const toRemove = {
+    user: userId,
+    isDeleted: { $ne: true },
+    $or: [
+      { intent: INTENTS.LOST },
+      {
+        intent: INTENTS.FOUND,
+        "custody.state": { $nin: KEPT_CUSTODY_STATES },
+      },
+    ],
+  };
+
+  await Post.updateMany(
+    { ...toRemove, status: { $ne: POST_STATUS.CLOSED } },
+    {
+      $set: {
+        status: POST_STATUS.CLOSED,
+        closeReason: CLOSE_REASONS.DELETED_BY_USER,
+        closedAt: now,
+      },
+    },
+  );
+
+  const { modifiedCount } = await Post.updateMany(toRemove, {
+    $set: {
+      isHidden: true,
+      isDeleted: true,
+      deletedAt: now,
+      deletedBy: userId,
+    },
+  });
+
+  return { deleted: modifiedCount };
+};
+
+export default {
+  create,
+  listAll, 
+  findById, 
+  findByIntent,
+  getById,
+  mine,
+  listAll,
+  update,
+  getTrash,
+  deleteById,
+  closeAllByOwner,
+};

@@ -7,6 +7,11 @@ import restitutionRoutes from "./routes/restitution.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
 
 
+import reportRoutes from "./routes/report.routes.js";
+import moderationRoutes from "./routes/moderation.routes.js";
+import searchRoutes from "./routes/search.routes.js";
+
+import userRoutes from "./routes/user.routes.js";
 const app = express();
 
 app.use(express.json({ limit: "10kb" }));
@@ -17,14 +22,17 @@ app.get("/", (req, res) => {
   });
 });
 
-// Authentication routes
 app.use("/api/auth", authRoutes);
 app.use("/api/post", postRoutes);
 app.use("/api/match", matchRoutes);
 app.use("/api/restitution", restitutionRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/report", reportRoutes);
+app.use("/api/moderation", moderationRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/posts/search", searchRoutes);
 
-// Error handler (must remain last)
+// Error handler (must be last)
 app.use(errorHandler);
 
 export default app;

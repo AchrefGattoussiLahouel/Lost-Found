@@ -22,11 +22,11 @@ const postSchema = new Schema(
     category: ref("Category", { required: true }),
     photos: { type: [String], default: [] },
     secret_detail: { type: String, default: "", maxlength: 300, select: false },
+    color: { type: String, trim: true, maxlength: 20 },
+    brand: { type: String, trim: true, maxlength: 50 },
 
     place: ref("Place", { required: true }),
     placeDetails: { type: String, trim: true, maxlength: 200 },
-    lat: { type: Number, default: null },
-    lng: { type: Number, default: null },
     start: { type: Date, default: null },
     end: { type: Date, default: null },
 
@@ -51,6 +51,10 @@ const postSchema = new Schema(
     isHidden: { type: Boolean, default: false },
     hiddenBy: ref("User"),
     hiddenAt: Date,
+
+    isDeleted: { type: Boolean, default: false },
+    deletedBy: ref("User"),
+    deletedAt: Date,
 
     referenceCode: { type: String, unique: true, sparse: true },
 
@@ -84,6 +88,7 @@ postSchema.index({
   category: 1,
   start: -1,
 });
+postSchema.index({ title: "text", description: "text" });
 postSchema.index({ place: 1 });
 postSchema.index({ status: 1, expiresAt: 1 });
 postSchema.index({ "custody.state": 1, "custody.depositDeadline": 1 });

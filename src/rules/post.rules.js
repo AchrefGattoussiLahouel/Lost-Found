@@ -1,4 +1,4 @@
-import ROLES from "../constants/roles.js";
+import { USER_ROLES } from "../constants/user.js";
 import Errors from "../errors/index.js";
 
 export const TRANSITIONS = {
@@ -8,7 +8,7 @@ export const TRANSITIONS = {
 };
 
 export const isStaff = (user) =>
-  [ROLES.PERSONNEL, ROLES.ADMIN].includes(user.role);
+  [USER_ROLES.PERSONNEL, USER_ROLES.ADMIN].includes(user.role);
 
 export const isOwner = (user, d) =>
   d.createdBy.toString() === user._id.toString();
@@ -37,6 +37,10 @@ const OWNER_FIELDS = [
 ];
 
 export const present = (user, d) => {
+  /* 
+  Convert Mongoose documents into plain obejcts 
+  and add/remove fields depending on the actor.
+  */
   const obj = d.toObject ? d.toObject() : { ...d };
 
   if (isStaff(user)) return obj;

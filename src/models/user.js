@@ -1,6 +1,5 @@
-import { STATUS } from "../constants/status.js";
+import { USER_STATUS, USER_ROLES } from "../constants/user.js";
 import mongoose from "mongoose";
-import ROLES from "../constants/roles.js";
 
 const userSchema = new mongoose.Schema(
   {
@@ -38,17 +37,34 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: Object.values(ROLES),
-      default: ROLES.MEMBRE,
+      enum: Object.values(USER_ROLES),
+      default: USER_ROLES.MEMBRE,
       required: true,
     },
     status: {
       type: String,
-      enum: Object.values(STATUS),
-      default: STATUS.PENDING,
+      enum: Object.values(USER_STATUS),
+      default: USER_STATUS.PENDING,
       required: true,
     },
-    
+
+    // Moderation
+    bannedAt: { type: Date, default: null },
+    bannedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    banReason: { type: String, trim: true, maxlength: 500, default: null },
+
+    // Email verification
+    emailVerificationToken: { type: String, select: false, default: null },
+    emailVerificationExpires: { type: Date, select: false, default: null },
+
+    // Password reset
+    passwordResetToken: { type: String, select: false, default: null },
+    passwordResetExpires: { type: Date, select: false, default: null },
+    passwordChangedAt: { type: Date, default: null },
   },
   {
     timestamps: true,
@@ -59,3 +75,4 @@ const userSchema = new mongoose.Schema(
 const User = mongoose.model("User", userSchema);
 
 export default User;
+export { User };
