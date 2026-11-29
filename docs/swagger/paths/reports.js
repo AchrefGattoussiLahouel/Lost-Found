@@ -1,5 +1,5 @@
 import { body, res, ref, secured, errors, query, pathId, pageParams } from "../helpers.js";
-import { REPORT_REASON, REPORT_STATUS } from "../../constants/report.js";
+import { REPORT_REASON, REPORT_STATUS } from "../../../src/constants/report.js";
 
 const reportResult = (description) =>
   res(description, {
