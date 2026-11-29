@@ -20,6 +20,14 @@ const TicketSchema = new Schema(
       enum: Object.values(TICKET_STATUS),
       default: TICKET_STATUS.PROPOSED,
     },
+    meeting: {
+      place: { type: String, trim: true, maxlength: 200 },
+      scheduledAt: Date,
+      notes: { type: String, trim: true, maxlength: 1000 },
+      requestedBy: { type: Schema.Types.ObjectId, ref: "User" },
+      confirmedBy: { type: Schema.Types.ObjectId, ref: "User" },
+      confirmedAt: Date,
+    },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );

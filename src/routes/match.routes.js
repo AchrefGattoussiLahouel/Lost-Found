@@ -53,4 +53,16 @@ router.get(
   matchController.getById,
 );
 
+router.patch(
+  "/:ticketId/accept",
+  validate(MatchSchema.ticketId, "params"),
+  matchController.accept,
+);
+
+router.patch(
+  "/:ticketId/refuse",
+  validate(MatchSchema.ticketId, "params"),
+  matchController.refuse,
+);
+
 export default router;

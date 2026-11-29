@@ -3,6 +3,7 @@ import errorHandler from "./middlewares/errorHandler.js";
 import authRoutes from "./routes/auth.routes.js";
 import postRoutes from "./routes/post.routes.js";
 import matchRoutes from "./routes/match.routes.js";
+import restitutionRoutes from "./routes/restitution.routes.js";
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/post", postRoutes);
 app.use("/api/match", matchRoutes);
+app.use("/api/restitution", restitutionRoutes);
 
 // Error handler (must remain last)
 app.use(errorHandler);
