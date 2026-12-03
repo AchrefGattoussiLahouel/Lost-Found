@@ -7,7 +7,12 @@ export class MatchCriteria {
   }
 
   isSatisfied(lost, found) {
-    const distance = haversineMeters(lost.lat, lost.lng, found.lat, found.lng);
+    const distance = haversineMeters(
+      lost.place.lat,
+      lost.place.lng,
+      found.place.lat,
+      found.place.lng,
+    );
 
     if (distance > this.cfg.maxAllowableDistanceMeters) return false;
     if (foundPrecedesLossHours(lost, found) > this.cfg.maxFoundPrecedeLossHours)
@@ -19,6 +24,11 @@ export class MatchCriteria {
   }
 
   distance(lost, found) {
-    return haversineMeters(lost.lat, lost.lng, found.lat, found.lng);
+    return haversineMeters(
+      lost.place.lat,
+      lost.place.lng,
+      found.place.lat,
+      found.place.lng,
+    );
   }
 }

@@ -28,6 +28,11 @@ const populate = (query) =>
     .populate("category", "name icon")
     .populate("place", "name zone lat lng");
 
+const populateMatching = (query) =>
+  query
+    .populate("category", "name")
+    .populate("place", "lat lng");
+
 const create = async (data, actor) => {
   const [category, place] = await Promise.all([
     Category.findOne({ _id: data.category, isActive: true }),
@@ -104,14 +109,14 @@ const getById = async (id, actor) => {
 
 // Internal lookup for the matching worker.
 const findById = async (id) => {
-  const post = await populate(Post.findById(id));
+  const post = await populateMatching(Post.findById(id));
   if (!post) throw new Errors.PostNotFoundError();
   return post;
 };
 
 // Search for active posts with the opposite intent.
 const findByIntent = async (intent) =>
-  populate(
+  populateMatching(
     Post.find({
       intent,
       status: POST_STATUS.ACTIVE,

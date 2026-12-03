@@ -58,7 +58,12 @@ export class Scorer {
       semantic: this.semanticScore(lost, found),
       visual: this.visualScore(lost, found),
       spatial: this.spatialScore(
-        haversineMeters(lost.lat, lost.lng, found.lat, found.lng),
+        haversineMeters(
+          lost.place.lat,
+          lost.place.lng,
+          found.place.lat,
+          found.place.lng,
+        ),
       ),
       temporal: this.temporalScore(gapHours(lost, found)),
     };
